@@ -503,18 +503,31 @@ footer{
 .pv-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 @media(max-width:520px){.pv-section{padding:0 13px;margin:24px auto 56px}.pv-panel{padding:13px;border-radius:13px}}
 
-/* 6人目（最後の画像）だけ小さく表示 */
+/* 6人目（最後の画像）を少し大きく表示 */
 .character-pop--cat{
-  width:clamp(90px,23vw,150px) !important;
-  max-height:32vh;
+  width:clamp(115px,29vw,185px) !important;
+  max-height:40vh;
 }
 @media(min-width:801px){
   .character-pop--cat{
-    width:clamp(115px,14vw,165px) !important;
-    max-height:34vh;
+    width:clamp(140px,17vw,205px) !important;
+    max-height:42vh;
   }
 }
-\n</style>
+\n
+/* PC版では左右から飛び出すキャラクター演出を非表示にする */
+@media screen and (min-width: 801px),
+       screen and (hover: hover) and (pointer: fine) {
+  .character-pop,
+  img.character-pop {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+}
+
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -689,6 +702,22 @@ footer{
     .filter(Boolean);
 
   if (!characters.length) return;
+
+  // PCブラウザ、およびChromeの「PC版サイト」表示では演出を停止する。
+  // 画面幅・マウス操作環境・デスクトップUAのいずれかでPCと判定。
+  const isDesktopUA = /Windows NT|Macintosh|X11|CrOS|Linux x86_64/i.test(navigator.userAgent);
+  const isDesktopViewport = window.matchMedia(
+    '(min-width: 801px), (hover: hover) and (pointer: fine)'
+  ).matches;
+
+  if (isDesktopUA || isDesktopViewport) {
+    characters.forEach(character => {
+      character.classList.remove('is-visible');
+      character.style.display = 'none';
+      character.setAttribute('aria-hidden', 'true');
+    });
+    return;
+  }
 
   let activeIndex = -1;
   let framePending = false;

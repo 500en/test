@@ -496,13 +496,25 @@ footer{
 
 
 /* ===== YouTube PVコーナー ===== */
-.pv-section{max-width:1000px;margin:34px auto 42px;padding:0 22px;position:relative;z-index:1}
+.pv-section{max-width:1000px;margin:34px auto 72px;padding:0 22px;position:relative;z-index:1}
 .pv-panel{padding:18px;background:linear-gradient(145deg,#202c50,#101a34 75%);border:1px solid #6074a8;border-radius:16px;box-shadow:0 10px 25px #0008,0 0 18px #25d9ff20}
 .pv-heading{margin:0 0 15px;color:#fff;font-size:clamp(18px,3vw,23px);letter-spacing:.08em;text-shadow:0 0 12px #25d9ff88}
-.pv-video{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border:1px solid #52699e;border-radius:10px;background:#050914}
+.pv-video{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border:1px solid #52699e;border-radius:10px;background:#050914;margin-bottom:24px}
 .pv-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-@media(max-width:520px){.pv-section{padding:0 13px;margin:24px auto 30px}.pv-panel{padding:13px;border-radius:13px}}
-</style>
+@media(max-width:520px){.pv-section{padding:0 13px;margin:24px auto 56px}.pv-panel{padding:13px;border-radius:13px}}
+
+/* 6人目（最後の画像）だけ小さく表示 */
+.character-pop--cat{
+  width:clamp(90px,23vw,150px) !important;
+  max-height:32vh;
+}
+@media(min-width:801px){
+  .character-pop--cat{
+    width:clamp(115px,14vw,165px) !important;
+    max-height:34vh;
+  }
+}
+\n</style>
 </head>
 <body>
 <header class="site-header">

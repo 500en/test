@@ -177,80 +177,39 @@ body{
 }
 </style>
 <style>
-
-/* ===== 可変式：画面サイズに合わせて上下バナーとゲーム画面を自動調整 ===== */
-:root{
-  --top-banner-h:clamp(52px,14dvh,180px);
-  --bottom-banner-h:clamp(24px,5.2dvh,72px);
-}
+/* ===== 上下バナーで余白を埋め、ゲーム画面を中央に固定 ===== */
+html,body{width:100%;height:100%;min-height:0;margin:0;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;padding:0;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 #wrap{
-  width:100%;
-  height:calc(100dvh - 8px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
-  min-height:0;
-  max-height:calc(100dvh - 8px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
-  display:flex;
-  flex-direction:column;
-  align-items:stretch;
-  justify-content:flex-start;
-  gap:0;
-  padding:0;
-  overflow:hidden;
+  position:fixed;inset:0;width:100%;height:100dvh;min-height:0;max-height:100dvh;margin:0;
+  padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);
+  display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;
+  gap:0;overflow:hidden
 }
 #topBanner,#bottomBanner{
-  display:block;
-  flex:0 0 auto;
-  width:100%;
-  object-fit:cover;
-  pointer-events:none;
-  -webkit-user-drag:none;
+  display:block;flex:1 1 0;min-height:0;width:100%;
+  object-fit:cover;pointer-events:none;user-select:none;-webkit-user-drag:none
 }
-#topBanner{
-  height:var(--top-banner-h);
-  object-position:center 58%;
-}
-#bottomBanner{
-  height:var(--bottom-banner-h);
-  object-position:center center;
-}
+#topBanner{object-position:center 72%;flex-grow:1.7}
+#bottomBanner{object-position:center center;flex-grow:1}
 #gameArea{
-  flex:1 1 0;
-  min-height:0;
-  min-width:0;
-  width:100%;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  overflow:hidden;
+  flex:0 0 auto;min-height:0;min-width:0;width:100%;
+  display:flex;align-items:center;justify-content:center;overflow:hidden
 }
 #screen{
-  flex:0 1 auto;
-  width:min(100%, calc((100dvh - var(--top-banner-h) - var(--bottom-banner-h) - 8px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))*2/3));
-  max-height:100%;
-  aspect-ratio:2/3;
-  margin:0 auto;
+  flex:none;width:min(100%,calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))*2/3));
+  max-width:100%;max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  aspect-ratio:2/3;margin:0 auto;container-type:inline-size
 }
-/* 横向き・低い画面では帯を控えめにしてゲーム領域を確保 */
-@media (max-height:520px){
-  :root{
-    --top-banner-h:clamp(34px,11dvh,76px);
-    --bottom-banner-h:clamp(18px,4.5dvh,34px);
-  }
+@media (orientation:landscape),(max-height:520px){
+  #topBanner{object-position:center 70%;flex-grow:1}
+  #bottomBanner{flex-grow:1}
+  #screen{width:min(100%,calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))*2/3))}
 }
-/* 大画面では帯を少し大きく、スマホ幅では横幅いっぱいを活用 */
-@media (min-width:900px) and (min-height:700px){
-  :root{
-    --top-banner-h:clamp(110px,17dvh,220px);
-    --bottom-banner-h:clamp(48px,6dvh,84px);
-  }
-}
-@media (prefers-reduced-motion:reduce){
-  #topBanner,#bottomBanner{scroll-behavior:auto}
-}
-
 </style>
 <div id="wrap">
-<img id="topBanner" src="./vlogo_banner_q75.webp" alt="" draggable="false">
-<div id="gameArea">
+<img id="topBanner" src="./top-banner.webp" alt="" draggable="false">
+<main id="gameArea">
 <div id="screen">
 <canvas id="c" width="480" height="720"></canvas>
 <div id="hud"></div>
@@ -271,8 +230,8 @@ body{
 <div class="links"><span id="cont" hidden></span><button class="ghost" id="howb" type="button">あそびかた</button></div>
 </div><div id="how" hidden><h3>あそびかた</h3><div class="hb"><div><h4>▶ 移動と調べる（スマホ・タブレット）</h4><ul><li>地面をタップ：その場所まで歩きます。指を置いたままにすると追いかけます</li><li>人や物をタップ：近づいて、話したり調べたりします</li><li>敵をタップ：近づいて戦闘が始まります</li><li>会話中は画面をタップで次へ。選択肢はタップで決定</li></ul></div><div><h4>▶ メニュー</h4><ul><li>右上の「メニュー」で、魔法・思い出・旅の記録を見られます</li><li>「魔法」タブで「お菓子の魔法」を覚えていれば、タップして回復できます</li><li>右上の「♪」で音のON/OFF</li></ul></div><div><h4>▶ 戦闘</h4><ul><li>コマンドをタップして選びます（魔法・杖・対話・逃げる）</li><li>「記憶の魔法」で相手を知ると、「対話」で戦わずに解決できることがあります</li></ul></div><div><h4>▶ パソコン</h4><ul><li>移動：<kbd>↑↓←→</kbd> / <kbd>WASD</kbd>　クリックはタップと同じ</li><li>調べる・決定：<kbd>Z</kbd> / <kbd>Enter</kbd> / <kbd>Space</kbd></li><li>メニュー・戻る：<kbd>X</kbd> / <kbd>M</kbd> / <kbd>Esc</kbd></li></ul></div><p style="font-size:.9em">旅の記録は自動で保存されます。「つづきから」で再開できます。</p></div><button class="big" id="howx">とじる</button></div></div>
 </div>
-</div>
-<img id="bottomBanner" src="./vlogo_bottom_banner.webp" alt="" draggable="false">
+</main>
+<img id="bottomBanner" src="./rainbow_cloud_banner.webp" alt="" draggable="false">
 </div>
 <script>
 'use strict';
@@ -687,4 +646,446 @@ function objSpr(c,o,t){
   else if(k==='dead'){R(c,x+7,y+6,2,8,S.flags.vb?'#4a9a52':'#6a5a3a');if(S.flags.vb){R(c,x+5,y+3,6,5,'#ff9ecb');R(c,x+7,y+5,2,2,'#ffd36e')}else{R(c,x+5,y+4,3,2,'#8a7a5a');R(c,x+9,y+5,3,2,'#8a7a5a')}}
   else if(k==='candy'){R(c,x+7,y+8,2,6,'#6a4a2a');R(c,x+2,y+1,12,8,'#4a9a52');[[4,3,'#ff9ecb'],[9,2,'#ffd36e'],[11,6,'#8fe3d0'],[6,6,'#ff7a8a']].forEach(a=>R(c,x+a[0],y+a[1],2,2,a[2]))}
   else if(k==='shiny'){R(c,x+4,y+8,2,5,'#e8e0ff');R(c,x+3,y+6,4,3,'#8fe3d0');R(c,x+9,y+9,2,4,'#e8e0ff');R(c,x+8,y+7,4,3,'#ff9ecb');if(tw)R(c,x+7,y+3,2,2,'#fff')}
-  else if(k==='book'){R(c,x+1,y+1,14,14,'#5a3d2b');for(let i=0;i<6;i++)R(c,x+2+i*2,y+3,2,5,['#c0504d','#4f81bd','#9bbb59','#f79646','#8064a2','#4bacc6'
+  else if(k==='book'){R(c,x+1,y+1,14,14,'#5a3d2b');for(let i=0;i<6;i++)R(c,x+2+i*2,y+3,2,5,['#c0504d','#4f81bd','#9bbb59','#f79646','#8064a2','#4bacc6'][i]);for(let i=0;i<6;i++)R(c,x+2+i*2,y+9,2,4,['#4f81bd','#c0504d','#f79646','#9bbb59','#4bacc6','#8064a2'][i]);sp()}
+  else if(k==='crystal'){R(c,x+5,y+3,6,11,'#8fd8ff');R(c,x+7,y+1,2,3,'#cfefff');R(c,x+3,y+8,3,6,'#6fb8ee');sp()}
+  else if(k==='frozen'){const b=F('jf');R(c,x+7,y+6,2,8,b?'#4a9a52':'#8fb8d8');if(b){R(c,x+5,y+3,6,5,'#8fb4ff');R(c,x+7,y+5,2,2,'#fff')}else{R(c,x+4,y+10,8,4,'rgba(200,230,255,.6)');R(c,x+5,y+5,6,2,'#cfefff')}}
+  else if(k==='grave2'){R(c,x+3,y+4,10,10,'#aab0c4');R(c,x+5,y+2,6,3,'#aab0c4');R(c,x+7,y+6,2,4,'#ff9ecb');R(c,x+6,y+7,4,1,'#ff9ecb');sp()}
+  else if(k==='altar'){R(c,x+2,y+8,12,6,'#b59a5a');R(c,x+4,y+5,8,4,'#d9bf7a');R(c,x+7,y+2,2,3,'#ffd36e');sp()}
+  else if(k==='flower'){c.fillStyle='rgba(255,230,160,.25)';c.beginPath();c.arc(x+8,y+8,12+Math.sin(t/300)*2,0,7);c.fill();R(c,x+7,y+8,2,7,'#4a9a52');R(c,x+5,y+3,6,6,'#fff6fb');R(c,x+7,y+1,2,10,'#fff6fb');R(c,x+7,y+5,2,2,'#ffd36e')}
+}
+function deco(c,x,y,kind,r){
+  if(kind==='tree'||kind==='tree2'){const d=kind==='tree2'?'#16402f':'#2f7a48';R(c,x+7,y+10,2,5,'#5a3a2a');R(c,x+2,y+2,12,9,d);R(c,x+4,y,8,3,d);R(c,x+4,y+4,3,2,'rgba(255,255,255,.12)')}
+  else if(kind==='bush'){R(c,x+2,y+7,12,7,'#4f8a45');R(c,x+4,y+5,8,3,'#4f8a45');R(c,x+5,y+8,2,2,'#ff9ecb')}
+  else if(kind==='rock'){R(c,x+2,y+6,12,8,'#9aa6c0');R(c,x+4,y+3,8,4,'#b8c4dc');R(c,x+5,y+4,3,1,'#fff')}
+  else if(kind==='pillar'){R(c,x+4,y+1,8,14,'#7a76a8');R(c,x+3,y+1,10,2,'#9a96c8');R(c,x+3,y+13,10,2,'#9a96c8');R(c,x+5,y+3,1,10,'rgba(255,255,255,.18)')}
+  else if(kind==='grave'){R(c,x+4,y+5,8,9,'#8a90a8');R(c,x+5,y+3,6,3,'#8a90a8');R(c,x+7,y+6,2,4,'#5a607a')}
+}
+function block(c,b){
+  const[x0,y0,w,h,k]=b;
+  if(k==='house'){const x=x0*T,y=y0*T,W2=w*T,H2=h*T;R(c,x,y+H2*.4,W2,H2*.6,'#d8b98a');R(c,x-2,y+4,W2+4,H2*.45,'#a0463c');R(c,x+4,y+4,W2-8,3,'#c0665a');R(c,x+W2/2-5,y+H2-14,10,14,'#5a3a2a');R(c,x+6,y+H2*.55,8,8,'#9fd8ff');R(c,x+W2-14,y+H2*.55,8,8,'#9fd8ff')}
+  else for(let i=0;i<w;i++)for(let j=0;j<h;j++){const x=(x0+i)*T,y=(y0+j)*T;
+    if(k==='tree')deco(c,x,y,'tree');
+    else if(k==='shelf'){R(c,x,y,T,T,'#5a3d2b');for(let q=0;q<4;q++)R(c,x+1+q*4,y+2,3,5,['#c0504d','#4f81bd','#9bbb59','#f79646','#8064a2'][(i+q)%5]);R(c,x,y+8,T,1,'#3a281c');for(let q=0;q<4;q++)R(c,x+1+q*4,y+10,3,4,['#4f81bd','#c0504d','#f79646','#9bbb59'][(i+q)%4])}
+    else deco(c,x,y,'grave')}
+}
+function buildArea(id){
+  A=AREAS[id];A.id=id;const r=rng(A.seed);
+  grid=Array.from({length:H},(_,y)=>Array.from({length:W},(_,x)=>(x===0||y===0||x===W-1||y===H-1)?1:0));
+  const tg=[...(A.npcs||[]),...(A.objs||[]),...(A.foes||[])];
+  const keep=new Set();const K=(x,y)=>keep.add(x+','+y);
+  for(let i=0;i<W;i++)K(i,7);for(let j=0;j<H;j++)K(11,j);
+  tg.forEach(t=>{for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)K(t.x+dx,t.y+dy)});
+  A.exits.forEach(e=>{for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)K(e.x+dx,e.y+dy)});
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if(!keep.has(x+','+y)&&r()<A.dens)grid[y][x]=1;
+  (A.blocks||[]).forEach(([x0,y0,w,h])=>{for(let i=0;i<w;i++)for(let j=0;j<h;j++)grid[y0+j][x0+i]=2});
+  A.exits.forEach(e=>grid[e.y][e.x]=0);
+  buildBg();
+}
+function buildBg(){
+  bg=document.createElement('canvas');bg.width=W*T;bg.height=H*T;const c=bg.getContext('2d');const r=rng(A.seed*7+season());
+  const g=groundCols();
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    R(c,x*T,y*T,T,T,g[(x+y)%2]);
+    if(r()<.25)R(c,x*T+(r()*12|0),y*T+(r()*12|0),2,1,'rgba(255,255,255,.14)');
+    if(A.path&&(y===7||x===11))R(c,x*T,y*T,T,T,(x+y)%2?'#b59a6a':'#bda272');
+  }
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(grid[y][x]===1)deco(c,x*T,y*T,A.deco,r);
+  (A.blocks||[]).forEach(b=>block(c,b));
+}
+const P_OF=n=>(n.palA&&yrs()>=3)?P[n.palA]:P[n.pal];
+const npcVis=()=>(A.npcs||[]).filter(n=>!n.show||n.show());
+const foeVis=()=>(A.foes||[]).filter(f=>!S.gone[f.id]);
+let parts=[];
+function initParts(){const n=A.id==='mountain'||(season()===3&&(A.id==='meadow'||A.id==='village'))?30:A.id==='forest'||A.id==='graves'||A.id==='ruins'?16:season()===0?10:6;
+  parts=Array.from({length:n},()=>({x:Math.random()*W*T,y:Math.random()*H*T,v:.2+Math.random()*.4,p:Math.random()*6}))}
+const PRT=()=>A.id==='mountain'||season()===3&&(A.id==='meadow'||A.id==='village')?'rgba(255,255,255,.85)':A.id==='forest'||A.id==='graves'||A.id==='ruins'?'rgba(255,224,138,.8)':season()===0?'rgba(255,190,215,.8)':'rgba(255,255,255,.35)';
+let player={px:0,py:0,mv:null},trail=[];
+function draw(t){
+  tNow=t;const c=ctx;camX=Math.max(0,Math.min(W*T-CW,Math.round(player.px+8-CW/2)));c.save();c.translate(-camX,0);c.drawImage(bg,0,0);
+  if(S.flags.seed!==undefined&&A.id==='village'&&S.months-S.flags.seed>=6){[[4,12],[5,12],[6,12],[5,11]].forEach(([x,y],i)=>{R(c,x*T+7,y*T+8,2,6,'#4a9a52');R(c,x*T+4,y*T+4,8,5,['#ff9ecb','#fff6fb','#ffd36e','#ff9ecb'][i]);R(c,x*T+7,y*T+6,2,2,'#ffd36e')})}
+  const list=[];
+  (A.objs||[]).forEach(o=>list.push([o.y,()=>objSpr(c,o,t)]));
+  foeVis().forEach(f=>list.push([f.y,()=>foeSpr(c,f.x*T,f.y*T,FOES[f.type].col,t)]));
+  npcVis().forEach(n=>list.push([n.y,()=>person(c,n.x*T,n.y*T,2,0,P_OF(n))]));
+  if(S.luna&&trail.length){const l=trail[trail.length-1];list.push([l.y-.1,()=>person(c,l.x*T,l.y*T,l.d,0,P.luna)])}
+  const f=player.mv?Math.floor(player.mv.t*2)%2:0;
+  list.push([S.y+(player.mv?player.mv.t*(player.mv.ty-player.mv.fy)/1:0),()=>person(c,player.px,player.py,S.dir,f,P.sasa)]);
+  list.sort((a,b)=>a[0]-b[0]).forEach(a=>a[1]());
+  const ss=[['rgba(0,0,0,0)'],['rgba(255,200,80,.05)'],['rgba(255,120,40,.09)'],['rgba(80,120,255,.12)']][season()][0];
+  R(c,0,0,W*T,H*T,ss);if(A.tint)R(c,0,0,W*T,H*T,A.tint);
+  c.fillStyle=PRT();parts.forEach(p=>{p.y+=p.v;p.x+=Math.sin(t/800+p.p)*.3;if(p.y>H*T){p.y=-2;p.x=Math.random()*W*T}c.fillRect(p.x|0,p.y|0,1.5,1.5)});
+  c.restore();
+  if(fadeA>0)R(c,0,0,CW,CH,`rgba(0,0,0,${fadeA})`);
+}
+// ---- ui / input / loop ----
+const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
+let mode='title',busy=0,held=[],last=0,tapT=null,ptrDown=false;const waiters=[];
+const nextKey=()=>new Promise(r=>waiters.push(r));
+function press(k){
+  if(waiters.length){waiters.shift()(k);return}
+  if(mode!=='map'||busy)return;
+  if(k==='ok')run(interact);else if(k==='back'||k==='menu')run(openMenu);
+}
+async function run(fn){busy++;try{await fn()}catch(e){console.error(e)}finally{busy--}}
+const KEYS={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',z:'ok',Z:'ok',Enter:'ok',' ':'ok',x:'back',X:'back',Escape:'back',m:'back',M:'back',W:'up',A:'left',S:'down',D:'right'};
+const DK={up:0,right:1,down:2,left:3};
+addEventListener('keydown',e=>{const k=KEYS[e.key];if(!k)return;if(mode!=='title')e.preventDefault();
+  if(k in DK){tapT=null;if(!held.includes(DK[k]))held.push(DK[k]);press(k)}else if(!e.repeat)press(k)});
+addEventListener('keyup',e=>{const k=KEYS[e.key];if(k in DK)held=held.filter(d=>d!==DK[k])});
+addEventListener('blur',()=>held=[]);
+$('#dlg').addEventListener('click',()=>{if($('#choice').hidden)press('ok')});
+// ---- audio ----
+const fieldBgm=new Audio('the_view_from_the_high_pass.mp3');
+fieldBgm.loop=true;fieldBgm.preload='auto';fieldBgm.volume=.42;
+function syncFieldBgm(){
+  if(AU.on && mode==='map'){const p=fieldBgm.play();if(p&&p.catch)p.catch(()=>{});}
+  else fieldBgm.pause();
+}
+const AU={ctx:null,gain:null,on:true};
+try{AU.on=localStorage.getItem('sasa-snd')!=='0'}catch(e){}
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+function auInit(){
+  if(!AU.ctx){try{const C=window.AudioContext||window.webkitAudioContext;AU.ctx=new C();AU.gain=AU.ctx.createGain();AU.gain.gain.value=AU.on?.5:0;AU.gain.connect(AU.ctx.destination)}catch(e){}}
+  if(AU.ctx&&AU.ctx.state==='suspended')AU.ctx.resume().catch(()=>{});
+}
+['pointerdown','keydown'].forEach(ev=>addEventListener(ev,auInit,{passive:true}));
+function tone(f,t0,d,type='triangle',v=.1){
+  if(!AU.ctx)return;const c=AU.ctx,o=c.createOscillator(),g=c.createGain();
+  o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.03);g.gain.exponentialRampToValueAtTime(.0001,t0+d);
+  o.connect(g);g.connect(AU.gain);o.start(t0);o.stop(t0+d+.05);
+}
+function sfx(k){
+  if(!AU.ctx||!AU.on)return;const t=AU.ctx.currentTime;
+  if(k==='learn')[72,76,79,84].forEach((m,i)=>tone(mtof(m),t+i*.12,.7,'sine',.12));
+  else if(k==='frag')[79,84].forEach((m,i)=>tone(mtof(m),t+i*.22,1.3,'sine',.1));
+  else if(k==='magic')[84,88,91,96].forEach((m,i)=>tone(mtof(m),t+i*.05,.3,'sine',.08));
+  else if(k==='hit'){tone(220,t,.15,'sawtooth',.1);tone(110,t,.2,'square',.06)}
+  else if(k==='hurt'){tone(140,t,.25,'square',.08);tone(98,t+.08,.25,'square',.06)}
+  else if(k==='win')[67,72,76,79,84].forEach((m,i)=>tone(mtof(m),t+i*.1,.5,'triangle',.1));
+}
+const PM=[0,2,4,7,9],Pm=[0,3,5,7,10],Pd=[0,2,3,7,9];
+const THEMES={
+  title:{sc:PM,root:60,beat:.75,wave:'sine',v:.07},
+  meadow:{sc:PM,root:62,beat:.45,wave:'triangle',v:.08},
+  village:{sc:PM,root:65,beat:.36,wave:'triangle',v:.08},
+  forest:{sc:Pd,root:60,beat:.55,wave:'sine',v:.08},
+  library:{sc:Pd,root:55,beat:.8,wave:'sine',v:.08},
+  mountain:{sc:PM,root:72,beat:.95,wave:'sine',v:.07},
+  graves:{sc:Pm,root:57,beat:.95,wave:'sine',v:.08},
+  ruins:{sc:PM,root:64,beat:.65,wave:'triangle',v:.08},
+  battle:{sc:Pm,root:55,beat:.24,wave:'square',v:.035}
+};
+let bgmT=null,bgmName='',bidx=3,bn=0;
+function setBgm(n){
+  if(n===bgmName){syncFieldBgm();return}
+  bgmName=n;clearInterval(bgmT);
+  if(n!=='title'&&n!=='battle'){syncFieldBgm();return}
+  fieldBgm.pause();
+  if(!AU.ctx)return;
+  const th=THEMES[n];if(!th)return;
+  const notes=[0,1].flatMap(o=>th.sc.map(x=>th.root+x+12*o));bn=0;
+  bgmT=setInterval(()=>{
+    if(!AU.on||document.hidden||AU.ctx.state!=='running')return;
+    const t=AU.ctx.currentTime+.03;
+    bidx=Math.max(0,Math.min(notes.length-1,bidx+[-2,-1,-1,1,1,2][Math.floor(Math.random()*6)]));
+    if(bn%2===0||Math.random()<.45)tone(mtof(notes[bidx]),t,th.beat*2.4,th.wave,th.v);
+    if(bn%8===0)tone(mtof(th.root-12+(bn%16?7:0)),t,th.beat*7,'sine',th.v*1.4);
+    bn++;
+  },th.beat*1000);
+}
+const themeOf=()=>mode==='battle'?'battle':(mode==='title'||!A)?'title':(THEMES[A.id]?A.id:'meadow');
+setInterval(()=>setBgm(themeOf()),300);
+const sndB=$('#snd');
+const sndUI=()=>{sndB.classList.toggle('off',!AU.on);sndB.textContent=AU.on?'♪ ON':'♪ OFF'};
+sndB.onclick=()=>{auInit();AU.on=!AU.on;try{localStorage.setItem('sasa-snd',AU.on?'1':'0')}catch(e){}if(AU.gain)AU.gain.gain.value=AU.on?.5:0;syncFieldBgm();sndUI();sndB.blur()};
+sndUI();
+let toastT=0;
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2200)}
+async function say(name,...ts){
+  const d=$('#dlg'),dn=$('#dname'),dt=$('#dtext'),nx=$('#dnext');
+  d.hidden=false;dn.textContent=name||'';dn.style.display=name?'':'none';
+  for(const t of ts){
+    let i=0,done=false;dt.textContent='';nx.style.visibility='hidden';
+    const iv=setInterval(()=>{i++;dt.textContent=t.slice(0,i);if(i>=t.length){clearInterval(iv);done=true;nx.style.visibility='visible'}},22);
+    while(true){const k=await nextKey();if(!done){clearInterval(iv);dt.textContent=t;done=true;nx.style.visibility='visible';continue}if(k==='ok'||k==='back')break}
+  }
+  d.hidden=true;
+}
+async function ch(opts,el='#choice'){
+  const box=$(el);let sel=0;
+  const draw=()=>{box.innerHTML='';opts.forEach((o,i)=>{const d=document.createElement('div');d.className='opt'+(i===sel?' sel':'');d.textContent=o;d.tabIndex=0;d.onclick=()=>{sel=i;press('ok')};box.appendChild(d)});const sl=box.querySelector('.sel');if(sl&&sl.scrollIntoView)sl.scrollIntoView({block:'nearest'})};
+  box.hidden=false;draw();
+  while(true){const k=await nextKey();if(k==='up')sel=(sel+opts.length-1)%opts.length;else if(k==='down')sel=(sel+1)%opts.length;else if(k==='ok')break;draw()}
+  box.hidden=true;return sel;
+}
+function hud(){
+  if(!S)return;const h=$('#hud');h.hidden=mode!=='map';
+  h.innerHTML=`<span class="box">${A.name}</span>`;
+}
+setInterval(hud,300);
+async function fadeTo(v){const s=fadeA;for(let i=1;i<=8;i++){fadeA=s+(v-s)*i/8;await wait(25)}}
+async function fade(){await fadeTo(1);await wait(200);await fadeTo(0)}
+function passTime(m){S.months+=m;if(A){buildBg();initParts()}}
+const SK='sasa-rpg-save-v1';
+function save(){try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}}
+function load(){try{const j=localStorage.getItem(SK);return j?JSON.parse(j):null}catch(e){return null}}
+// movement / interaction
+function blockedAt(x,y){return npcVis().some(n=>n.x===x&&n.y===y)||(A.objs||[]).some(o=>o.x===x&&o.y===y)||foeVis().some(f=>f.x===x&&f.y===y)}
+function tryMove(d){
+  S.dir=d;const[dx,dy]=DIRS[d],nx=S.x+dx,ny=S.y+dy;
+  const ex=A.exits.find(e=>e.x===nx&&e.y===ny);if(ex){run(()=>useExit(ex));return}
+  if(nx<0||ny<0||nx>=W||ny>=H||grid[ny][nx])return;
+  const fo=foeVis().find(f=>f.x===nx&&f.y===ny);if(fo){run(()=>encounter(fo));return}
+  if(blockedAt(nx,ny))return;
+  player.mv={fx:S.x,fy:S.y,tx:nx,ty:ny,t:0};trail=[{x:S.x,y:S.y,d}];S.x=nx;S.y=ny;S.steps++;
+  if(S.steps%7===0&&S.mp<S.mmp)S.mp++;if(S.steps%14===0&&S.hp<S.mhp)S.hp++;
+}
+async function useExit(ex){
+  const ok=!ex.need||(ex.need[0]==='@'?F(ex.need.slice(1)):hasSp(ex.need));
+  if(!ok){await say('',ex.msg);return}
+  await fadeTo(1);passTime(3);S.area=ex.to;S.x=ex.tx;S.y=ex.ty;S.dir=ex.tx<5?1:ex.tx>16?3:ex.ty<5?2:0;
+  buildArea(ex.to);initParts();trail=[{x:S.x,y:S.y,d:S.dir}];player.mv=null;tapT=null;
+  const nw=!S.places.includes(A.name);addPl(A.name);save();await fadeTo(0);
+  toast(nw?`新しい場所：${A.name}`:A.name);
+  if(S.luna&&LUNA_LINES[A.id]&&!S.flags['lc_'+A.id]){S.flags['lc_'+A.id]=1;await wait(500);await say('うるふ',LUNA_LINES[A.id])}
+}
+async function interact(tg){
+  // 決定ボタンは正面だけでなく、上下左右の隣接マスも調べる。
+  // NPCの位置を見失いやすいスマホ操作でも、しずくに話しかけられるようにする。
+  let around=DIRS.map(([dx,dy],d)=>({x:S.x+dx,y:S.y+dy,d}));
+  if(tg)around=around.filter(p=>p.x===tg.x&&p.y===tg.y);
+  const findNear=list=>{
+    for(const p of around){const item=list.find(v=>v.x===p.x&&v.y===p.y);if(item){S.dir=p.d;return item}}
+    return null;
+  };
+  const n=findNear(npcVis());if(n){await n.talk();save();return}
+  const o=findNear(A.objs||[]);if(o){await o.use();save();return}
+  const f=findNear(foeVis());if(f)await encounter(f);
+}
+async function encounter(f){
+  await say('',FOES[f.type].intro);
+  if(f.type==='guard'&&F('pass')){
+    const q=await ch(['合言葉を告げる','身構える']);
+    if(q===0){await say('さーさ','……ただいま。');await say('',FOES.guard.peace);reward('peace');S.gone[f.id]=1;save();return}
+  }
+  const r=await battle(f.type,{mul:f.mul});
+  if(r==='win'||r==='peace'){S.gone[f.id]=1;save()}
+  else if(r==='lose'){await say('','さーさは力尽きて……気がつくと、道端で目を覚ました。');S.hp=S.mhp;S.mp=S.mmp;await fadeTo(1);passTime(1);S.x=11;S.y=7;player.mv=null;await fadeTo(0)}
+}
+
+// ---- tap to move / on-screen buttons ----
+function tapTile(e){const r=cv.getBoundingClientRect();
+  const px=(e.clientX-r.left)/r.width*CW+camX,py=(e.clientY-r.top)/r.height*CH;
+  return{x:Math.max(0,Math.min(W-1,Math.floor(px/T))),y:Math.max(0,Math.min(H-1,Math.floor(py/T)))}}
+cv.addEventListener('pointerdown',e=>{
+  if(mode==='map'&&!busy){e.preventDefault();ptrDown=true;held=[];tapT=tapTile(e);tapT.talk=npcVis().some(n=>n.x===tapT.x&&n.y===tapT.y)||(A.objs||[]).some(o=>o.x===tapT.x&&o.y===tapT.y);try{cv.setPointerCapture(e.pointerId)}catch(_){}}
+  else if(!$('#dlg').hidden&&$('#choice').hidden&&$('#menu').hidden)press('ok');
+});
+cv.addEventListener('pointermove',e=>{if(ptrDown&&mode==='map'&&!busy){const n=tapTile(e);if(!tapT||n.x!==tapT.x||n.y!==tapT.y){tapT=n;tapT.talk=false}}});
+['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,()=>{ptrDown=false}));
+// タップした場所へ向かって1マスずつ歩く（壁や人は迂回、敵や出口をタップするとそこへ向かう）
+function autoStep(){
+  const t=tapT;if(!t)return;
+  if(S.x===t.x&&S.y===t.y){tapT=null;return}
+  const exitAt=(x,y)=>A.exits.some(e=>e.x===x&&e.y===y);
+  const foeAt=(x,y)=>foeVis().some(f=>f.x===x&&f.y===y);
+  const special=exitAt(t.x,t.y)||foeAt(t.x,t.y);
+  const free=(x,y)=>!grid[y][x]&&!blockedAt(x,y)&&!exitAt(x,y);
+  const key=(x,y)=>y*W+x,sk=key(S.x,S.y);
+  const prev=new Map([[sk,-1]]),q=[[S.x,S.y]];
+  let goal=null,best=[S.x,S.y],bd=Math.abs(S.x-t.x)+Math.abs(S.y-t.y);
+  while(q.length&&!goal){
+    const[cx,cy]=q.shift();
+    for(const[dx,dy]of DIRS){
+      const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;
+      const k=key(nx,ny);if(prev.has(k))continue;
+      if(special&&nx===t.x&&ny===t.y){prev.set(k,key(cx,cy));goal=[nx,ny];break}
+      if(!free(nx,ny))continue;
+      prev.set(k,key(cx,cy));q.push([nx,ny]);
+      const d=Math.abs(nx-t.x)+Math.abs(ny-t.y);if(d<bd){bd=d;best=[nx,ny]}
+    }
+  }
+  const dest=goal||best;
+  if(dest[0]===S.x&&dest[1]===S.y){
+    const adj=Math.abs(S.x-t.x)+Math.abs(S.y-t.y)===1;
+    DIRS.forEach(([dx,dy],d)=>{if(S.x+dx===t.x&&S.y+dy===t.y)S.dir=d});
+    tapT=null;
+    if(t.talk&&adj)run(()=>interact(t));
+    return;
+  }
+  let k=key(dest[0],dest[1]);while(prev.get(k)!==sk)k=prev.get(k);
+  const nx=k%W,ny=Math.floor(k/W),d=DIRS.findIndex(([dx,dy])=>S.x+dx===nx&&S.y+dy===ny);
+  tryMove(d);
+  if(busy||!player.mv)tapT=null;
+}
+const btnMenu=$('#btnMenu');
+btnMenu.onclick=()=>{if(mode==='map'&&!busy)press('back')};
+setInterval(()=>{const play=mode==='map'&&!busy;btnMenu.hidden=!play;sndB.hidden=!(play||mode==='title')},100);
+function loop(t){
+  requestAnimationFrame(loop);if(!S||mode==='title'||!A)return;
+  const dt=Math.min(50,t-last);last=t;
+  if(player.mv){const m=player.mv;m.t+=dt/130;if(m.t>=1)player.mv=null}
+  else if(!busy&&mode==='map'){if(held.length){tapT=null;tryMove(held[held.length-1])}else if(tapT)autoStep()}
+  if(busy||mode!=='map')tapT=null;
+  if(player.mv){const m=player.mv;player.px=(m.fx+(m.tx-m.fx)*m.t)*T;player.py=(m.fy+(m.ty-m.fy)*m.t)*T}else{player.px=S.x*T;player.py=S.y*T}
+  if(mode==='battle')drawBattle(t);else draw(t);
+}
+requestAnimationFrame(loop);
+// menu
+async function openMenu(){
+  const m=$('#menu'),tabs=['魔法','思い出','旅の記録'];let tab=0,sel=0;m.hidden=false;$('#hud').style.visibility='hidden';
+  const order=Object.keys(SPELLS);
+  const render=()=>{
+    $('#tabs').innerHTML=tabs.map((t,i)=>`<div class="tab${i===tab?' on':''}" data-i="${i}">${t}</div>`).join('')+'<div class="tabx" id="mclose">とじる</div>';
+    $('#mclose').onclick=()=>press('back');
+    $('#tabs').querySelectorAll('.tab').forEach(e=>e.onclick=()=>{tab=+e.dataset.i;sel=0;render()});
+    let h='';
+    if(tab===0){h=`<div class="row"><b>集めた魔法 ${S.spells.length}/7</b><i>決定：お菓子の魔法で回復</i></div>`+order.map((k,i)=>{const s=SPELLS[k],has=S.spells.includes(k);
+      return `<div class="row opt${i===sel?' sel':''}${has?'':' off'}" data-i="${i}"><b>${has?s.n:'？？？？？'}</b><i>${has?s.d+'　MP'+s.mp+(s.el?'　属性:'+EL[s.el]:''):'まだ出会っていない魔法'}</i></div>`}).join('')}
+    else if(tab===1){h=`<div class="row"><b>はらぺこの記憶 ${S.gran.length}/5</b><i></i></div>`+FRAGS.map((f,i)=>`<div class="row"><b>${S.gran.includes(i)?f[0]:'？？？'}</b><i>${S.gran.includes(i)?f[1]:'まだ思い出せない'}</i></div>`).join('')
+      +`<div class="row"><b>交わした約束</b><i>${promiseList()}</i></div><div class="row"><b>出会った人</b><i>${S.people.join('、')||'まだいない'}</i></div><div class="row"><b>訪れた場所</b><i>${S.places.join('、')}</i></div>`}
+    else h=[['種族／得意','星霊族／星・時間・古代魔法'],['年齢','数百年以上（正確には不明）'],['さーさ',`Lv${S.lv}　HP ${S.hp}/${S.mhp}　MP ${S.mp}/${S.mmp}`],['今の世界',dateStr()],['旅の長さ',fmtElapsed()],['同行者',S.luna?'うるふ':'いない'],['戦い／対話',`${S.wins||0}回／${S.peace||0}回`]].map(a=>`<div class="row"><b>${a[0]}</b><i>${a[1]}</i></div>`).join('');
+    $('#mbody').innerHTML=h;
+    $('#mbody').querySelectorAll('.opt').forEach(e=>e.onclick=()=>{sel=+e.dataset.i;press('ok')});
+  };
+  render();
+  while(true){const k=await nextKey();
+    if(k==='back')break;
+    if(k==='left')tab=(tab+2)%3,sel=0;else if(k==='right')tab=(tab+1)%3,sel=0;
+    else if(tab===0&&k==='up')sel=(sel+6)%7;else if(tab===0&&k==='down')sel=(sel+1)%7;
+    else if(tab===0&&k==='ok'&&order[sel]==='sweet'&&hasSp('sweet')){if(S.mp>=2&&S.hp<S.mhp){S.mp-=2;S.hp=Math.min(S.mhp,S.hp+14);toast('お菓子を食べた。体力が回復した')}else toast('今は必要ない、または魔力が足りない')}
+    render()}
+  m.hidden=true;$('#hud').style.visibility='';
+}
+// title / start / ending
+const titleHTML=$('#title').innerHTML;
+function showTitle(){
+  const t=$('#title');t.innerHTML=titleHTML;t.className='ttl';t.hidden=false;mode='title';$('#battle').hidden=true;$('#hud').hidden=true;
+    $('#howb').onclick=()=>{$('#how').hidden=false};$('#howx').onclick=()=>{$('#how').hidden=true};
+  const has=load();const st=$('#start');st.onclick=()=>startGame(true);
+  if(has){const c=$('#cont');c.hidden=false;c.innerHTML='<button class="big" id="cb">つづきから</button>';$('#cb').onclick=()=>{S=has;S.luna=!!S.luna;startGame(false)}}
+}
+async function startGame(isNew){
+  if(isNew)S=newState();
+  $('#title').hidden=true;mode='map';syncFieldBgm();buildArea(S.area);initParts();trail=[{x:S.x,y:S.y,d:S.dir}];player.mv=null;held=[];tapT=null;
+  if(isNew)run(async()=>{
+    await say('','星降りの草原。風が草を揺らし、夜空にはいくつもの星が流れている。');
+    await say('さーさ','……今日も、いい風。');
+    await say('さーさ','はらぺことの約束の場所は、どこだったかな。忘れちゃったけど、歩いていれば思い出す。知らない魔法も、きっと見つかる。');
+    toast('タップで移動 / 人や物をタップで調べる');
+  });
+}
+async function ending(){
+  await say('','遺跡の最奥。星空の下、小さな花が一輪だけ咲いていた。昔、二人で見た花と同じ形をしている。');
+  await say('','さーさはしばらくその花を眺め、少しだけ微笑んだ。');
+  await say('さーさ','……そっか。こんなに時間が経ったんだね。');
+  if(S.gran.length>=5)await say('はらぺこ（記憶）','「花が覚えててくれる、って言っただろ」');
+  if(S.flags.seed!==undefined)await say('','村はずれに植えた花も、きっと今ごろ風に揺れている。');
+  if(S.luna){if(yrs()>=1){await say('うるふ','ねえ、さーさ。わたし、旅のあいだに背が伸びたんだよ。気づいてた？');await say('さーさ','……うん。ちょっとだけ、見上げるようになった。')}await say('うるふ','さーさ、泣いてる？');await say('さーさ','ううん。……ちょっとだけね。')}
+  await say('','夜空には、昔と変わらない星々が輝いていた。さーさは帽子を直し、まだ知らない魔法と、まだ出会っていない人々を探して再び歩き始めた。');
+  S.flags.end=1;save();await fadeTo(1);mode='title';
+  const t=$('#title');t.hidden=false;t.classList.remove('ttl');
+  t.innerHTML=`<p class="q">さーさの旅は、まだ終わらない。</p><h2>おしまい</h2><p>旅の長さ ${fmtElapsed()}（${dateStr()}）<br>集めた魔法 ${S.spells.length}/7　取り戻した記憶 ${S.gran.length}/5<br>出会った人 ${S.people.length}人　戦い ${S.wins||0}回／対話 ${S.peace||0}回</p><p>「長い長い旅の途中。忘れられない魔法に、もう一度出会う。」</p><button class="big" id="more">旅を続ける</button><button class="big" id="again" style="background:var(--pink)">はじめから</button>`;
+  $('#more').onclick=()=>{t.hidden=true;mode='map';S.x=11;S.y=4;fadeA=0;save()};
+  $('#again').onclick=()=>{fadeA=0;showTitle()};
+}
+showTitle();
+// ---- battle ----
+let B=null;
+const rnd=n=>Math.floor(Math.random()*n);
+function bars(){
+  if(!B)return;
+  $('#binfo').innerHTML=`<div class="st"><div>さーさ<br>Lv${S.lv}</div><div>HP ${S.hp}/${S.mhp}<div class="bar"><div style="width:${100*S.hp/S.mhp}%"></div></div></div><div>MP ${S.mp}/${S.mmp}<div class="bar mp"><div style="width:${100*S.mp/S.mmp}%"></div></div></div></div>`;
+  const f=B.f;const wk=B.known?(f.weak.length?'弱点：'+f.weak.map(e=>EL[e]).join('・'):'')+(f.res.length?'　耐性：'+f.res.map(e=>EL[e]).join('・'):''):'弱点：？？？';$('#einfo').innerHTML=`<div style="display:flex;justify-content:space-between;gap:.5em"><span>${f.n}</span><small>${wk}</small></div><div class="bar e"><div style="width:${Math.max(0,100*B.hp/B.mhp)}%"></div></div>`;
+}
+async function msg(t,ms=850){$('#blog').textContent=t;bars();await wait(ms)}
+function drawBattle(t){
+  const c=ctx;const g=c.createLinearGradient(0,0,0,CH);g.addColorStop(0,'#14173f');g.addColorStop(1,'#2d2760');c.fillStyle=g;c.fillRect(0,0,CW,CH);
+  for(let i=0;i<40;i++){const x=(i*97)%CW,y=(i*53)%130;if(Math.sin(t/400+i)>-.3)R(c,x,y,1,1,'#fff')}
+  R(c,0,124,CW,CH-124,'#1d2150');R(c,0,124,CW,2,'#3a3f8a');
+  if(!B)return;
+  c.save();let ox=B.shake>0?(Math.random()*6-3):0;if(B.shake>0)B.shake--;
+  const sc=B.type==='giant'?5:4,by=128;
+  c.globalAlpha=B.dead?Math.max(0,B.dead-=.03):(B.type==='phantom'?.7:1);
+  c.translate(Math.round(46+ox-8*sc),Math.round(by-16*sc+Math.sin(t/300)*2));c.scale(sc,sc);
+  foeSpr(c,0,0,B.f.col,t);
+  if(B.type==='eater')R(c,3,11,10,2,'#2a1840');
+  if(B.type==='giant'){R(c,5,8,2,2,B.f.col);R(c,9,8,2,2,B.f.col);R(c,5,9,2,1,'#222');R(c,9,9,2,1,'#222')}
+  if(B.type==='guard')R(c,7,9,2,3,'#ffd36e');
+  if(B.type==='glutton'){R(c,5,8,2,2,'#ffd36e');R(c,9,8,2,2,'#ffd36e')}
+  c.restore();c.globalAlpha=1;
+  if(S.luna){c.save();if(battleUfuruImg.complete&&battleUfuruImg.naturalWidth){c.imageSmoothingEnabled=false;c.drawImage(battleUfuruImg,92,103+Math.round(Math.sin(t/260)*1),29,40)}else{c.translate(80,106);c.scale(2,2);person(c,0,0,3,0,P.luna)}c.restore()}
+  c.save();if(battleSasaImg.complete&&battleSasaImg.naturalWidth){c.imageSmoothingEnabled=false;c.drawImage(battleSasaImg,124,99+Math.round(Math.sin(t/260+1.2)*1),31,44)}else{c.translate(108,100);c.scale(2,2);person(c,0,0,3,0,P.sasa)}c.restore();
+  if(B.flash>0){R(c,0,0,CW,CH,`rgba(255,255,255,${B.flash/10})`);B.flash--}
+  if(fadeA>0)R(c,0,0,CW,CH,`rgba(0,0,0,${fadeA})`);
+}
+function dmgCalc(s){
+  let d=s.pw+S.lv*2+rnd(4);const m=[];
+  if(s.el&&B.f.weak.includes(s.el)){d*=2;m.push('弱点だ！')}
+  if(s.el&&B.f.res.includes(s.el)){d*=.4;m.push('効きにくい…')}
+  if(B.cheer){d*=1.5;B.cheer=false;m.push('うるふの応援で威力アップ！')}
+  return[Math.max(1,Math.round(d)),m];
+}
+async function battle(type,o={}){
+  const f=FOES[type];B={type,f,mhp:Math.round(f.hp*(o.mul||1)),known:false,stun:0,cheer:false,turn:0,shake:0,flash:0,dead:0};B.hp=B.mhp;
+  mode='battle';$('#battle').hidden=false;$('#hud').hidden=true;$('#blog').textContent='';
+  await fadeTo(1);await fadeTo(0);
+  let res=null;await msg(f.intro,700);
+  while(!res){
+    bars();$('#blog').textContent='どうする？';
+    const cmds=['魔法','杖でたたく（MP+1）','対話'];if(S.luna)cmds.push('うるふの応援');cmds.push('逃げる');
+    $('#bcmd').classList.add('g2');$('#bcmd').hidden=false;const c=await ch(cmds,'#bcmd');$('#bcmd').hidden=true;$('#bcmd').classList.remove('g2');
+    const name=cmds[c];let acted=true;
+    if(name==='魔法'){
+      const list=S.spells.map(k=>SPELLS[k]),ids=[...S.spells];
+      const labels=list.map(s=>`${s.n}　MP${s.mp}`);labels.push('もどる');
+      $('#bcmd').hidden=false;const m=await ch(labels,'#bcmd');$('#bcmd').hidden=true;
+      if(m===ids.length){acted=false}else{
+        const id=ids[m],s=SPELLS[id];
+        if(S.mp<s.mp){await msg('魔力が足りない！');acted=false}
+        else{
+          S.mp-=s.mp;await msg(`さーさは${s.n}を使った！`,600);
+          if(s.t==='atk'){const[d,ms]=dmgCalc(s);B.hp-=d;B.shake=10;B.flash=4;sfx('magic');for(const t of ms)await msg(t,600);await msg(`${f.n}に${d}のダメージ！`);
+            if(s.heal){S.hp=Math.min(S.mhp,S.hp+s.heal);await msg(`花の香りで体力が${s.heal}回復した。`,700)}}
+          else if(s.t==='stun'){B.stun=2;await msg('音が消えた。相手は動きを止めた。')}
+          else if(s.t==='memo'){B.known=true;await msg('この敵の記憶が流れ込んでくる……',800);await msg(f.story,1800);await msg('弱点を見抜いた。「対話」できるかもしれない。'+f.hint,1700)}
+          else if(s.t==='sweet'){S.hp=Math.min(S.mhp,S.hp+12);S.mp=Math.min(S.mmp,S.mp+4);await msg('ぽん、とお菓子が出た。体力と魔力が少し回復した。')}
+        }}
+    }else if(name.startsWith('杖')){
+      const d=3+S.lv+rnd(3);B.hp-=d;B.shake=6;sfx('hit');S.mp=Math.min(S.mmp,S.mp+1);await msg(`さーさは杖でこつん。${d}のダメージ。`)
+    }else if(name==='対話'){
+      if(B.known){res='peace';await msg('さーさは武器を下ろして、静かに語りかけた。',900);await msg(f.peace,2000)}
+      else{await msg('言葉が届かない。まず、相手のことを知る必要がありそうだ。（記憶の魔法）',1500);acted=false}
+    }else if(name.startsWith('うるふ')){
+      B.cheer=true;await msg('うるふ「がんばれ、さーさー！」次の攻撃魔法が強くなる！')
+    }else{res='flee';await msg('さーさは急いでその場を離れた。')}
+    if(res)break;
+    if(B.hp<=0){res='win';B.dead=1;await msg(`${f.n}は静かに光になって消えた。`,1000);break}
+    if(!acted)continue;
+    B.turn++;
+    if(B.stun>0){B.stun--;await msg(`${f.n}は動けない……`)}
+    else if(f.slow&&B.turn%2){await msg(`${f.n}はゆっくり体を動かしている……`)}
+    else{
+      await msg(`${f.n}の攻撃！`,600);
+      let d=Math.max(2,f.atk+rnd(4)-Math.floor(S.lv/2));
+      if(S.luna&&Math.random()<.25){d=Math.ceil(d/2);await msg('うるふがかばってくれた！ ダメージが半減。',700)}
+      S.hp-=d;B.shake=0;B.flash=3;sfx('hurt');
+      if(f.drain){const m=Math.min(3,S.mp);S.mp-=m;await msg(`${d}のダメージ。魔力も${m}吸われた。`)}else await msg(`さーさは${d}のダメージを受けた。`);
+      if(S.hp<=0){S.hp=0;res='lose';await msg('さーさは膝をついた……',1000)}
+    }
+  }
+  if(res==='win'||res==='peace')reward(res);
+  $('#bcmd').hidden=true;await fadeTo(1);mode='map';$('#battle').hidden=true;B=null;await fadeTo(0);
+  return res;
+}
+</script>
+
+<script>
+// オフライン起動用Service Worker登録（ゲーム本体の処理とは独立）
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body></html>

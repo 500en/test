@@ -117,6 +117,9 @@ kbd{background:var(--panel);border:1px solid var(--panel2);border-radius:3px;pad
 .stage>*{position:absolute}
 .stage>img{display:block;height:auto;max-width:none;-webkit-user-select:none;user-select:none;pointer-events:none}
 .stage .ch{left:1%;top:10.8%;width:98%;filter:drop-shadow(0 0 1.4cqw rgba(190,120,255,.6));animation:tfloat 4.2s ease-in-out infinite}
+/* うるふ加入後にタイトル画面へ表示する仲間イラスト */
+.stage .wolfmate{right:-8%;top:34%;width:47%;z-index:2;filter:drop-shadow(0 0 1.2cqw rgba(190,120,255,.55));animation:wolfFloat 4.2s ease-in-out -1s infinite}
+@keyframes wolfFloat{50%{transform:translateY(-.8cqw)}}
 .stage .logo{left:8%;top:53.5%;width:84%;filter:drop-shadow(0 .6cqw 1cqw rgba(20,10,80,.55));animation:tfloat 4.2s ease-in-out -1.4s infinite}
 .stage .sub{left:0;width:100%;top:78.4%;margin:0;text-align:center;font:700 3.6cqw/1.5 var(--ui);letter-spacing:.04em;color:#fff;padding:.5cqw 0;background:linear-gradient(90deg,transparent,rgba(24,12,96,.78) 8%,rgba(24,12,96,.78) 92%,transparent);text-shadow:0 0 .5cqw #7a4cff,.2cqw 0 0 #2a1a7a,-.2cqw 0 0 #2a1a7a,0 .2cqw 0 #2a1a7a,0 -.2cqw 0 #2a1a7a}
 .stage .startbtn{left:15%;width:70%;top:80.6%;background:none;border:0;padding:0;margin:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 0 1.6cqw rgba(200,120,255,.85));animation:tpulse 1.7s ease-in-out infinite}
@@ -272,7 +275,8 @@ body{
 <div id="title" class="ttl"><div class="stage">
 <span class="sp" style="left:10%;top:5%;font-size:4.5cqw;--d:0s">✦</span><span class="sp" style="left:84%;top:3%;font-size:5.5cqw;--d:.6s">✦</span><span class="sp" style="left:93%;top:16%;font-size:3cqw;--d:1.2s">✦</span><span class="sp" style="left:4%;top:31%;font-size:3.5cqw;--d:.9s">✦</span><span class="sp" style="left:91%;top:42%;font-size:4cqw;--d:1.7s">✦</span><span class="sp" style="left:6%;top:58%;font-size:3cqw;--d:.3s">✦</span><span class="sp" style="left:93%;top:72%;font-size:5cqw;--d:1.4s">✦</span><span class="sp" style="left:32%;top:9%;font-size:2.5cqw;--d:2s">✦</span>
 <i class="shoot"></i><i class="shoot s2"></i>
-<img class="ch" src="top02.webp" alt="さーさ" draggable="false">
+<img class="ch" src="top02.png" alt="さーさ" draggable="false">
+<img class="wolfmate" src="top02_1.webp" alt="仲間になったうるふ" draggable="false" hidden>
 <img class="logo" src="top03.png" alt="Vlogのさーさ" draggable="false">
 <p class="sub">―～忘れられた魔法と終わらない旅～―</p>
 
@@ -1010,7 +1014,7 @@ const titleHTML=$('#title').innerHTML;
 function showTitle(){
   const t=$('#title');t.innerHTML=titleHTML;t.className='ttl';t.hidden=false;mode='title';$('#battle').hidden=true;$('#hud').hidden=true;
     $('#howb').onclick=()=>{$('#how').hidden=false};$('#howx').onclick=()=>{$('#how').hidden=true};
-  const has=load();const st=$('#start');st.onclick=()=>startGame(true);
+  const has=load();const wolfmate=t.querySelector('.wolfmate');if(wolfmate)wolfmate.hidden=!(has&&has.luna);const st=$('#start');st.onclick=()=>startGame(true);
   if(has){const c=$('#cont');c.hidden=false;c.innerHTML='<button class="big" id="cb">つづきから</button>';$('#cb').onclick=()=>{S=has;S.luna=!!S.luna;startGame(false)}}
 }
 async function startGame(isNew){

@@ -303,6 +303,46 @@ body{
   #startupSplash{transition:none}
 }
 
+/* ===== ホーム（待機）画面 ===== */
+#home{position:absolute;inset:0;z-index:2;overflow:hidden;container-type:size;background:#2a1b14;animation:hfade .5s ease both}
+#home::before{content:'';position:absolute;inset:-4%;background:url(home_bg.webp) center/cover;filter:blur(14px) brightness(.55)}
+@keyframes hfade{from{opacity:0}}
+.hstage{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:max(100cqw,56.25cqh);aspect-ratio:756/1344}
+@container (min-aspect-ratio:3/4){.hstage{width:56.25cqh}}
+.hstage>.hbg{position:absolute;inset:0;width:100%;height:100%;max-width:none;pointer-events:none}
+.hchar{position:absolute;left:26.7%;top:28.35%;width:44.44%;height:56.25%;pointer-events:none}
+.hshadow{position:absolute;left:24%;right:24%;bottom:.2%;height:3.5%;border-radius:50%;background:radial-gradient(rgba(90,45,40,.45),transparent 70%)}
+.hbody{position:absolute;inset:0;transform-origin:50% 98%;animation:hbreath 3.4s ease-in-out infinite}
+.hbody.hop{animation:hhop .5s ease}
+.hsprite{position:absolute;inset:0;background:url(home_sasa.webp) 0 0/400% 100% no-repeat}
+@keyframes hbreath{50%{transform:scale(1.006,1.012)}}
+@keyframes hhop{30%{transform:translateY(-3%) scale(.99,1.02)}60%{transform:scale(1.015,.985)}}
+.htap{position:absolute;left:12%;right:12%;top:4%;bottom:2%;pointer-events:auto;cursor:pointer;background:none;border:0;padding:0;-webkit-tap-highlight-color:transparent}
+.hspark{position:absolute;color:#fff6c2;text-shadow:0 0 6px #ffd36e,0 0 2px #fff;pointer-events:none;animation:ttw 2.4s ease-in-out var(--d,0s) infinite}
+.hui{position:absolute;top:0;bottom:0;left:0;right:0;margin:0 auto;max-width:max(56.25cqh,min(100cqw,75cqh));font-family:var(--ui);font-weight:700;font-size:clamp(11px,min(3.7cqw,2.1cqh),22px);pointer-events:none}
+.hui button{pointer-events:auto;font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.hui button:active{filter:brightness(1.15);translate:0 1px}
+.hcard{position:absolute;left:3%;top:1.5%;width:52%;padding:.45em .7em;border-radius:1em;background:rgba(36,22,70,.82);border:2px solid #f3dca0;box-shadow:0 .2em .6em rgba(0,0,0,.3)}
+.hname{display:flex;align-items:center;gap:.5em}
+.hlv{background:var(--gold);color:#3a1d6e;border-radius:99px;padding:0 .6em;font-size:.85em}
+.hstat{display:grid;grid-template-columns:1.8em 1fr 4.2em;gap:.4em;align-items:center;font-size:.72em}
+.hstat span:last-child{text-align:right}
+.hdate{position:absolute;right:3%;top:8%;padding:.2em .9em;border-radius:99px;background:rgba(36,22,70,.75);font-size:.82em}
+.hside{position:absolute;left:3%;top:15%;display:flex;flex-direction:column;gap:.6em}
+.hside button{width:4.8em;height:4.8em;border-radius:50%;border:2px solid #f3dca0;background:radial-gradient(circle at 50% 30%,#7a55c8,#35206e);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;box-shadow:0 .2em .5em rgba(0,0,0,.35)}
+.hside i{font-style:normal;font-size:1.4em;color:var(--gold)}
+.hside span{font-size:.72em;white-space:nowrap}
+.hbubble{position:absolute;right:3%;left:28%;top:15%;padding:.6em .9em;border-radius:1em;background:rgba(255,252,246,.95);color:#4a2a55;border:2px solid #e9a9cf;line-height:1.5;box-shadow:0 .2em .6em rgba(0,0,0,.2)}
+.hbubble::after{content:'';position:absolute;left:30%;bottom:-.55em;width:.9em;height:.9em;background:#fffcf6;border-right:2px solid #e9a9cf;border-bottom:2px solid #e9a9cf;transform:rotate(45deg)}
+.hbottom{position:absolute;left:4%;right:4%;bottom:2%;display:flex;flex-direction:column;align-items:center;gap:.6em}
+.hgo{width:88%;padding:.55em;border-radius:99px;border:3px solid #fff6d8;background:linear-gradient(#ffe9a8,#ffb94a);color:#4a2270;box-shadow:0 0 1em rgba(255,200,90,.75)}
+.hgo b{display:block;font-size:1.45em;letter-spacing:.08em}
+.hgo small{display:block;font-size:.75em}
+.hsub{display:flex;gap:.6em}
+.hsub button{padding:.3em 1.2em;border-radius:99px;border:2px solid #e6d4ff;background:rgba(36,22,70,.85);color:#fff;font-size:.85em}
+#menu{z-index:3}#choice,#dlg{z-index:4}#toast{z-index:9}
+@media (prefers-reduced-motion:reduce){#home,.hbody,.hbody.hop,.hspark{animation:none}}
+
 </style>
 <div id="startupSplash" aria-label="Vlog no sasa project credits">
   <div class="credits">
@@ -318,12 +358,29 @@ body{
 <div id="screen">
 <canvas id="c" width="480" height="720"></canvas>
 <div id="hud"></div>
+<div id="home" hidden>
+<div class="hstage"><img class="hbg" src="home_bg.webp" alt="">
+<div class="hchar"><div class="hshadow"></div><div class="hbody" id="hbody"><div class="hsprite" id="hsprite" role="img" aria-label="さーさ"></div><button type="button" class="htap" id="htap" aria-label="さーさに話しかける"></button>
+<span class="hspark" style="left:1%;top:14%;--d:0s">✦</span><span class="hspark" style="left:27%;top:12%;--d:.8s">✦</span><span class="hspark" style="left:4%;top:31%;--d:1.6s">✧</span></div></div></div>
+<div class="hui">
+<div class="hcard"><div class="hname"><span class="hlv" id="hlv"></span>さーさ</div>
+<div class="hstat"><span>HP</span><div class="bar"><div id="hhpb"></div></div><span id="hhp"></span></div>
+<div class="hstat"><span>MP</span><div class="bar mp"><div id="hmpb"></div></div><span id="hmp"></span></div></div>
+<div class="hdate" id="hdate"></div>
+<div class="hside">
+<button type="button" data-tab="0"><i>✦</i><span id="hsp"></span></button>
+<button type="button" data-tab="1"><i>❀</i><span id="hmem"></span></button>
+<button type="button" data-tab="2"><i>☾</i><span>旅の記録</span></button></div>
+<div class="hbubble" id="hbubble" hidden></div>
+<div class="hbottom"><button type="button" class="hgo" id="hgo"><b id="hgot"></b><small id="hgos"></small></button>
+<div class="hsub"><button type="button" id="htitle">タイトルへ</button><button type="button" id="hnew">はじめから</button></div></div>
+</div></div>
 <div id="battle" hidden><div id="binfo" class="box"></div><div id="einfo" class="box"></div><div id="bcmd" class="box" hidden></div><div id="blog" class="box"></div></div>
 <div id="dlg" class="box" hidden><div id="dname"></div><div id="dtext"></div><div id="dnext">▼</div></div>
 <div id="choice" class="box" hidden></div>
 <div id="menu" class="box" hidden><div id="tabs"></div><div id="mbody"></div></div>
 <div id="toast" class="box" hidden></div>
-<div id="topbtns"><button id="snd" class="snd" type="button" aria-label="サウンド切り替え">♪ ON</button><button id="btnMenu" class="gbtn" type="button" hidden>メニュー</button></div>
+<div id="topbtns"><button id="snd" class="snd" type="button" aria-label="サウンド切り替え">♪ ON</button><button id="btnHome" class="gbtn" type="button" hidden>ホーム</button><button id="btnMenu" class="gbtn" type="button" hidden>メニュー</button></div>
 <div id="title" class="ttl"><div class="stage">
 <span class="sp" style="left:10%;top:5%;font-size:4.5cqw;--d:0s">✦</span><span class="sp" style="left:84%;top:3%;font-size:5.5cqw;--d:.6s">✦</span><span class="sp" style="left:93%;top:16%;font-size:3cqw;--d:1.2s">✦</span><span class="sp" style="left:4%;top:31%;font-size:3.5cqw;--d:.9s">✦</span><span class="sp" style="left:91%;top:42%;font-size:4cqw;--d:1.7s">✦</span><span class="sp" style="left:6%;top:58%;font-size:3cqw;--d:.3s">✦</span><span class="sp" style="left:93%;top:72%;font-size:5cqw;--d:1.4s">✦</span><span class="sp" style="left:32%;top:9%;font-size:2.5cqw;--d:2s">✦</span>
 <i class="shoot"></i><i class="shoot s2"></i>
@@ -333,8 +390,8 @@ body{
 <p class="sub">―～忘れられた魔法と終わらない旅～―</p>
 
 <button type="button" class="startbtn" id="start" aria-label="タップでスタート"><img src="start_button.webp" alt="タップでスタート" draggable="false"></button>
-<div class="links"><span id="cont" hidden></span><button class="ghost" id="howb" type="button">あそびかた</button></div>
-</div><div id="how" hidden><h3>あそびかた</h3><div class="hb"><div><h4>▶ 移動と調べる（スマホ・タブレット）</h4><ul><li>地面をタップ：その場所まで歩きます。指を置いたままにすると追いかけます</li><li>人や物をタップ：近づいて、話したり調べたりします</li><li>敵をタップ：近づいて戦闘が始まります</li><li>会話中は画面をタップで次へ。選択肢はタップで決定</li></ul></div><div><h4>▶ メニュー</h4><ul><li>右上の「メニュー」で、魔法・思い出・旅の記録を見られます</li><li>「魔法」タブで「お菓子の魔法」を覚えていれば、タップして回復できます</li><li>右上の「♪」で音のON/OFF</li></ul></div><div><h4>▶ 戦闘</h4><ul><li>コマンドをタップして選びます（魔法・杖・対話・逃げる）</li><li>「記憶の魔法」で相手を知ると、「対話」で戦わずに解決できることがあります</li></ul></div><div><h4>▶ パソコン</h4><ul><li>移動：<kbd>↑↓←→</kbd> / <kbd>WASD</kbd>　クリックはタップと同じ</li><li>調べる・決定：<kbd>Z</kbd> / <kbd>Enter</kbd> / <kbd>Space</kbd></li><li>メニュー・戻る：<kbd>X</kbd> / <kbd>M</kbd> / <kbd>Esc</kbd></li></ul></div><p style="font-size:.9em">旅の記録は自動で保存されます。「つづきから」で再開できます。</p></div><button class="big" id="howx">とじる</button></div></div>
+<div class="links"><button class="ghost" id="howb" type="button">あそびかた</button></div>
+</div><div id="how" hidden><h3>あそびかた</h3><div class="hb"><div><h4>▶ 移動と調べる（スマホ・タブレット）</h4><ul><li>地面をタップ：その場所まで歩きます。指を置いたままにすると追いかけます</li><li>人や物をタップ：近づいて、話したり調べたりします</li><li>敵をタップ：近づいて戦闘が始まります</li><li>会話中は画面をタップで次へ。選択肢はタップで決定</li></ul></div><div><h4>▶ メニュー</h4><ul><li>右上の「メニュー」で、魔法・思い出・旅の記録を見られます</li><li>「魔法」タブで「お菓子の魔法」を覚えていれば、タップして回復できます</li><li>右上の「♪」で音のON/OFF</li></ul></div><div><h4>▶ 戦闘</h4><ul><li>コマンドをタップして選びます（魔法・杖・対話・逃げる）</li><li>「記憶の魔法」で相手を知ると、「対話」で戦わずに解決できることがあります</li></ul></div><div><h4>▶ パソコン</h4><ul><li>移動：<kbd>↑↓←→</kbd> / <kbd>WASD</kbd>　クリックはタップと同じ</li><li>調べる・決定：<kbd>Z</kbd> / <kbd>Enter</kbd> / <kbd>Space</kbd></li><li>メニュー・戻る：<kbd>X</kbd> / <kbd>M</kbd> / <kbd>Esc</kbd></li></ul></div><p style="font-size:.9em">旅の記録は自動で保存されます。スタート後の「冒険を続ける」で再開できます。</p></div><button class="big" id="howx">とじる</button></div></div>
 </div>
 </div>
 <script>
@@ -827,6 +884,7 @@ let mode='title',busy=0,held=[],last=0,tapT=null,ptrDown=false;const waiters=[];
 const nextKey=()=>new Promise(r=>waiters.push(r));
 function press(k){
   if(waiters.length){waiters.shift()(k);return}
+  if(mode==='home'&&!busy&&k==='ok'){goAdventure();return}
   if(mode!=='map'||busy)return;
   if(k==='ok')run(interact);else if(k==='back'||k==='menu')run(openMenu);
 }
@@ -897,7 +955,7 @@ function setBgm(n){
     bn++;
   },th.beat*1000);
 }
-const themeOf=()=>mode==='battle'?'battle':(mode==='title'||!A)?'title':(THEMES[A.id]?A.id:'meadow');
+const themeOf=()=>mode==='battle'?'battle':(mode==='title'||mode==='home'||!A)?'title':(THEMES[A.id]?A.id:'meadow');
 setInterval(()=>setBgm(themeOf()),300);
 const sndB=$('#snd');
 const sndUI=()=>{sndB.classList.toggle('off',!AU.on);sndB.textContent=AU.on?'♪ ON':'♪ OFF'};
@@ -923,7 +981,7 @@ async function ch(opts,el='#choice'){
   box.hidden=true;return sel;
 }
 function hud(){
-  if(!S)return;const h=$('#hud');h.hidden=mode!=='map';
+  if(!S||!A)return;const h=$('#hud');h.hidden=mode!=='map';
   h.innerHTML=`<span class="box">${A.name}</span>`;
 }
 setInterval(hud,300);
@@ -1024,9 +1082,9 @@ function autoStep(){
 }
 const btnMenu=$('#btnMenu');
 btnMenu.onclick=()=>{if(mode==='map'&&!busy)press('back')};
-setInterval(()=>{const play=mode==='map'&&!busy;btnMenu.hidden=!play;sndB.hidden=!(play||mode==='title')},100);
+setInterval(()=>{const play=mode==='map'&&!busy;btnMenu.hidden=!play;$('#btnHome').hidden=!play;sndB.hidden=!(play||mode==='title'||(mode==='home'&&!busy))},100);
 function loop(t){
-  requestAnimationFrame(loop);if(!S||mode==='title'||!A)return;
+  requestAnimationFrame(loop);if(!S||mode==='title'||mode==='home'||!A)return;
   const dt=Math.min(50,t-last);last=t;
   if(player.mv){const m=player.mv;m.t+=dt/130;if(m.t>=1)player.mv=null}
   else if(!busy&&mode==='map'){if(held.length){tapT=null;tryMove(held[held.length-1])}else if(tapT)autoStep()}
@@ -1036,8 +1094,8 @@ function loop(t){
 }
 requestAnimationFrame(loop);
 // menu
-async function openMenu(){
-  const m=$('#menu'),tabs=['魔法','思い出','旅の記録'];let tab=0,sel=0;m.hidden=false;$('#hud').style.visibility='hidden';
+async function openMenu(first=0){
+  const m=$('#menu'),tabs=['魔法','思い出','旅の記録'];let tab=first,sel=0;m.hidden=false;$('#hud').style.visibility='hidden';
   const order=Object.keys(SPELLS);
   const render=()=>{
     $('#tabs').innerHTML=tabs.map((t,i)=>`<div class="tab${i===tab?' on':''}" data-i="${i}">${t}</div>`).join('')+'<div class="tabx" id="mclose">とじる</div>';
@@ -1064,12 +1122,12 @@ async function openMenu(){
 // title / start / ending
 const titleHTML=$('#title').innerHTML;
 function showTitle(){
-  const t=$('#title');t.innerHTML=titleHTML;t.className='ttl';t.hidden=false;mode='title';$('#battle').hidden=true;$('#hud').hidden=true;
+  closeHome();const t=$('#title');t.innerHTML=titleHTML;t.className='ttl';t.hidden=false;mode='title';$('#battle').hidden=true;$('#hud').hidden=true;
     $('#howb').onclick=()=>{$('#how').hidden=false};$('#howx').onclick=()=>{$('#how').hidden=true};
-  const has=load();const wolfmate=t.querySelector('.wolfmate');if(wolfmate)wolfmate.hidden=!(has&&has.luna);const st=$('#start');st.onclick=async()=>{if(st.disabled)return;st.disabled=true;const se=new Audio('fantasy_start_crystal.wav');se.preload='auto';try{const ended=new Promise(resolve=>{se.addEventListener('ended',resolve,{once:true});se.addEventListener('error',resolve,{once:true});});await se.play();await ended;}catch(e){}startGame(true);};
-  if(has){const c=$('#cont');c.hidden=false;c.innerHTML='<button class="big" id="cb">つづきから</button>';$('#cb').onclick=()=>{S=has;S.luna=!!S.luna;startGame(false)}}
+  const has=load();const wolfmate=t.querySelector('.wolfmate');if(wolfmate)wolfmate.hidden=!(has&&has.luna);const st=$('#start');st.onclick=async()=>{if(st.disabled)return;st.disabled=true;const se=new Audio('fantasy_start_crystal.wav');se.preload='auto';try{const ended=new Promise(resolve=>{se.addEventListener('ended',resolve,{once:true});se.addEventListener('error',resolve,{once:true});});await se.play();await ended;}catch(e){}showHome();};
 }
 async function startGame(isNew){
+  closeHome();
   if(isNew)S=newState();
   $('#title').hidden=true;mode='map';syncFieldBgm();buildArea(S.area);initParts();trail=[{x:S.x,y:S.y,d:S.dir}];player.mv=null;held=[];tapT=null;
   if(isNew)run(async()=>{
@@ -1093,6 +1151,73 @@ async function ending(){
   $('#more').onclick=()=>{t.hidden=true;mode='map';S.x=11;S.y=4;fadeA=0;save()};
   $('#again').onclick=()=>{fadeA=0;showTitle()};
 }
+// ---- home ----
+let homeTimers=[],blinkT=0,talkT=0,hideT=0,lineNo=0;
+['home_bg.webp','home_sasa.webp'].forEach(u=>{new Image().src=u});
+const frame=i=>{$('#hsprite').style.backgroundPosition=`${i*100/3}% 0`};
+const later=(fn,ms)=>{const t=setTimeout(fn,ms);homeTimers.push(t);return t};
+function closeHome(){homeTimers.forEach(clearTimeout);homeTimers=[];$('#home').hidden=true}
+// まばたき：0=通常 1=半目 2=閉じ目 3=おしゃべり
+function blink(){
+  blinkT=later(()=>{
+    frame(1);later(()=>frame(2),70);later(()=>frame(1),190);later(()=>{frame(0);blink()},260);
+  },2200+Math.random()*3000);
+}
+function stopFace(){homeTimers.forEach(clearTimeout);homeTimers=[]}
+function speak(text){
+  stopFace();const b=$('#hbubble');b.hidden=false;b.textContent='';let i=0;
+  const step=()=>{
+    b.textContent=text.slice(0,++i);
+    if(i<text.length){if(i%3===0)frame([3,0,1,0][(i/3)%4]);later(step,55)}
+    else{frame(0);blink();later(()=>b.hidden=true,3500)}
+  };
+  step();
+}
+function homeLines(){
+  const a=['今日も、いい風。','知らない魔法、どこかに落ちてないかな。','ひと休みしたら、また歩こうか。',
+    ['春の風は、お花の匂いがするね。','夏の夜は、星がよく見えるよ。','秋は、お菓子がおいしい季節。','寒いね。あったかいお茶を淹れようか。'][season()]];
+  if(hasSp('sweet'))a.push('お菓子、食べる？ 魔法で出せるよ。');
+  if(S.gran.length)a.push('……思い出って、ふいに戻ってくるんだね。');
+  if(S.luna)a.push('うるふ、また魔法の練習してるかな。');
+  return a;
+}
+function tapSasa(){
+  if(busy)return;
+  const h=$('#hbody');h.classList.remove('hop');void h.offsetWidth;h.classList.add('hop');
+  stopFace();frame(2);sfx('magic');
+  later(()=>{const a=homeLines();speak(a[lineNo++%a.length])},450);
+}
+$('#hbody').addEventListener('animationend',e=>e.currentTarget.classList.remove('hop'));
+function refreshHome(){
+  const has=!!load();
+  $('#hlv').textContent=`Lv${S.lv}`;
+  $('#hhp').textContent=`${S.hp}/${S.mhp}`;$('#hmp').textContent=`${S.mp}/${S.mmp}`;
+  $('#hhpb').style.width=`${100*S.hp/S.mhp}%`;$('#hmpb').style.width=`${100*S.mp/S.mmp}%`;
+  $('#hdate').textContent=dateStr();
+  $('#hsp').textContent=`魔法 ${S.spells.length}/7`;$('#hmem').textContent=`思い出 ${S.gran.length}/5`;
+  $('#hgot').textContent=has?'冒険を続ける':'冒険に出る';
+  $('#hgos').textContent=`▶ ${AREAS[S.area].name}`;
+  $('#hnew').hidden=!has;
+}
+function showHome(){
+  closeHome();const saved=load();S=saved||newState();S.luna=!!S.luna;
+  mode='home';held=[];tapT=null;player.mv=null;
+  $('#title').hidden=true;$('#battle').hidden=true;$('#hud').hidden=true;$('#home').hidden=false;
+  syncFieldBgm();refreshHome();frame(0);$('#hbubble').hidden=true;
+  later(()=>speak(saved?'おかえり。続きを歩こうか。':'はじめまして。わたしは、さーさ。'),500);
+}
+function goAdventure(){if(mode==='home'&&!busy)startGame(!load())}
+$('#htap').onclick=tapSasa;
+$('#hgo').onclick=goAdventure;
+$('#htitle').onclick=()=>{if(!busy)showTitle()};
+$('#hnew').onclick=()=>{if(!busy)run(async()=>{
+  toast('はじめると今の記録は上書きされます');
+  if(await ch(['やめる','はじめから旅に出る'])===1)setTimeout(()=>startGame(true),0);
+})};
+document.querySelectorAll('.hside button').forEach(e=>e.onclick=()=>{if(!busy)run(async()=>{
+  await openMenu(+e.dataset.tab);if(load())save();refreshHome();
+})});
+$('#btnHome').onclick=()=>{if(mode==='map'&&!busy){save();showHome()}};
 showTitle();
 // ---- battle ----
 let B=null;

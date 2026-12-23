@@ -1178,7 +1178,7 @@ function homeLines(){
 }
 function tapSasa(){
   if(busy)return;
-  stopFace();frame(0);sfx('magic');
+  stopFace();sfx('magic');
   later(()=>{const a=homeLines();speak(a[lineNo++%a.length])},450);
 }
 function refreshHome(){

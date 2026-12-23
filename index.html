@@ -1,20 +1,20 @@
 <!doctype html><html><head><meta charset=utf-8><title>Vlogのさーさ プロトタイプ版</title>
 <!-- X / OGP リンクカード設定 -->
-<meta name="description" content="魔王討伐後の世界を旅する星の魔法使いさーさの探索RPG。忘れられた魔法と、終わらない旅を描くドット絵風ファンタジーゲーム。">
+<meta name="description" content="星の魔法使いさーさが不思議な世界を旅する探索RPG。忘れられた魔法と、終わらない旅を描くドット絵風ファンタジーゲーム。">
 <link rel="canonical" href="https://500en.github.io/vlog_sasa/">
 <meta property="og:url" content="https://500en.github.io/vlog_sasa/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Vlogのさーさ">
 <meta property="og:title" content="Vlogのさーさ プロトタイプ版">
-<meta property="og:description" content="魔王討伐後の世界を旅する星の魔法使いさーさの探索RPG。忘れられた魔法と、終わらない旅。">
+<meta property="og:description" content="星の魔法使いさーさが不思議な世界を旅する探索RPG。忘れられた魔法と、終わらない旅。">
 <meta property="og:image" content="https://500en.github.io/vlog_sasa/x-card.jpg">
 <meta property="og:image:alt" content="Vlogのさーさのタイトルとピンク髪の魔法使い、青髪の仲間のドット絵イラスト">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Vlogのさーさ プロトタイプ版">
-<meta name="twitter:description" content="魔王討伐後の世界を旅する星の魔法使いさーさの探索RPG。忘れられた魔法と、終わらない旅。">
-<meta name="twitter:image" content="https://500en.github.io/vlog_sasa/x-card.jpg"><meta name="claude:search" content="魔王討伐後の世界を旅する星の魔法使いさーさの探索RPG。魔法を集め、人々と出会い、時間の流れと思い出をたどる、ターン制バトル付きのブラウザゲーム。ドット絵風の幻想的な縦画面で、キーボードとタッチ操作に対応。"><meta name="claude:viewport-fit-sides" content="cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Maru+Gothic:wght@500;700&display=swap"><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<meta name="twitter:description" content="星の魔法使いさーさが不思議な世界を旅する探索RPG。忘れられた魔法と、終わらない旅。">
+<meta name="twitter:image" content="https://500en.github.io/vlog_sasa/x-card.jpg"><meta name="claude:search" content="星の魔法使いさーさが不思議な世界を旅する探索RPG。魔法を集め、人々と出会い、時間の流れと思い出をたどる、ターン制バトル付きのブラウザゲーム。ドット絵風の幻想的な縦画面で、キーボードとタッチ操作に対応。"><meta name="claude:viewport-fit-sides" content="cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Maru+Gothic:wght@500;700&display=swap"><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <meta name="theme-color" content="#14173f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Vlogのさーさ">
@@ -439,12 +439,11 @@ const FOES={
   peace:'さーさが昔の合言葉を告げると、守護者は膝をつき、道を開けた。',hint:'時の魔法が効く。攻撃は重い。'}
 };
 // time
-const BASE_YEAR=62;
 const mo=()=>(3+S.months)%12+1;
 const yrs=()=>Math.floor(S.months/12);
 const season=()=>{const m=mo();return m>=3&&m<=5?0:m>=6&&m<=8?1:m>=9&&m<=11?2:3};
 const SEASON_N=['春','夏','秋','冬'];
-const dateStr=()=>`討伐後${BASE_YEAR+yrs()}年 ${mo()}月`;
+const dateStr=()=>`${mo()}月`;
 const fmtElapsed=()=>{const y=yrs(),m=S.months%12;return y?`${y}年${m}か月`:`${m}か月`};
 // state
 let S=null;
@@ -1147,7 +1146,7 @@ async function ending(){
   await say('','夜空には、昔と変わらない星々が輝いていた。さーさは帽子を直し、まだ知らない魔法と、まだ出会っていない人々を探して再び歩き始めた。');
   S.flags.end=1;save();await fadeTo(1);mode='title';
   const t=$('#title');t.hidden=false;t.classList.remove('ttl');
-  t.innerHTML=`<p class="q">さーさの旅は、まだ終わらない。</p><h2>おしまい</h2><p>旅の長さ ${fmtElapsed()}（${dateStr()}）<br>集めた魔法 ${S.spells.length}/7　取り戻した記憶 ${S.gran.length}/5<br>出会った人 ${S.people.length}人　戦い ${S.wins||0}回／対話 ${S.peace||0}回</p><p>「長い長い旅の途中。忘れられない魔法に、もう一度出会う。」</p><button class="big" id="more">旅を続ける</button><button class="big" id="again" style="background:var(--pink)">はじめから</button>`;
+  t.innerHTML=`<p class="q">さーさの旅は、まだ終わらない。</p><h2>おしまい</h2><p>旅の長さ ${fmtElapsed()}<br>集めた魔法 ${S.spells.length}/7　取り戻した記憶 ${S.gran.length}/5<br>出会った人 ${S.people.length}人　戦い ${S.wins||0}回／対話 ${S.peace||0}回</p><p>「長い長い旅の途中。忘れられない魔法に、もう一度出会う。」</p><button class="big" id="more">旅を続ける</button><button class="big" id="again" style="background:var(--pink)">はじめから</button>`;
   $('#more').onclick=()=>{t.hidden=true;mode='map';S.x=11;S.y=4;fadeA=0;save()};
   $('#again').onclick=()=>{fadeA=0;showTitle()};
 }

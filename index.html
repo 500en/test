@@ -1181,7 +1181,7 @@ function homeLines(){
 function tapSasa(){
   if(busy)return;
   const h=$('#hbody');h.classList.remove('hop');void h.offsetWidth;h.classList.add('hop');
-  stopFace();frame(2);sfx('magic');
+  stopFace();frame(0);sfx('magic');
   later(()=>{const a=homeLines();speak(a[lineNo++%a.length])},450);
 }
 $('#hbody').addEventListener('animationend',e=>e.currentTarget.classList.remove('hop'));

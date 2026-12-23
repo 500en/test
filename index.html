@@ -400,6 +400,20 @@ body{
 <script>
 'use strict';
 const $=s=>document.querySelector(s);
+
+// 遊び方パネルはタイトル画面の内側に置かれていると、待機画面(#home)
+// 表示中にタイトル画面ごと隠れてしまう。画面全体の直下へ移動して共通表示にする。
+const howPanel = $('#how');
+if (howPanel) {
+  $('#screen').appendChild(howPanel);
+  howPanel.style.zIndex = '20';
+  howPanel.setAttribute('role', 'dialog');
+  howPanel.setAttribute('aria-modal', 'true');
+  howPanel.setAttribute('aria-label', 'あそびかた');
+  const closeHow = () => { howPanel.hidden = true; };
+  $('#howx')?.addEventListener('click', closeHow);
+  $('#hhow')?.addEventListener('click', () => { howPanel.hidden = false; });
+}
 const W=22,H=15,T=16;
 const CW=160,CH=240;let camX=0;
 const SPELLS={
@@ -1125,7 +1139,6 @@ async function openMenu(first=0){
 const titleHTML=$('#title').innerHTML;
 function showTitle(){
   $('#how').hidden=true;closeHome();const t=$('#title');t.innerHTML=titleHTML;t.className='ttl';t.hidden=false;mode='title';$('#battle').hidden=true;$('#hud').hidden=true;
-    $('#howx').onclick=()=>{$('#how').hidden=true};
   const has=load();const wolfmate=t.querySelector('.wolfmate');if(wolfmate)wolfmate.hidden=!(has&&has.luna);const st=$('#start');st.onclick=async()=>{if(st.disabled)return;st.disabled=true;const se=new Audio('fantasy_start_crystal.wav');se.preload='auto';try{const ended=new Promise(resolve=>{se.addEventListener('ended',resolve,{once:true});se.addEventListener('error',resolve,{once:true});});await se.play();await ended;}catch(e){}showHome();};
 }
 async function startGame(isNew){
@@ -1206,7 +1219,6 @@ function showHome(){
   later(()=>speak(saved?'おかえり。続きを歩こうか。':'はじめまして。わたしは、さーさ。'),500);
 }
 function goAdventure(){if(mode==='home'&&!busy)startGame(!load())}
-$('#hhow').onclick=()=>{$('#how').hidden=false};
 $('#htap').onclick=tapSasa;
 $('#hgo').onclick=goAdventure;
 $('#htitle').onclick=()=>{if(!busy)showTitle()};

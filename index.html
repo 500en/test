@@ -113,7 +113,14 @@ kbd{background:var(--panel);border:1px solid var(--panel2);border-radius:3px;pad
 /* ===== タイトル画面（画像版） ===== */
 #title.ttl{display:block;padding:0;gap:0;text-align:left;background:#0b0d22 url(top01.webp) 50% 18%/cover no-repeat}
 #title.ttl::before,#title.ttl::after{display:none}
-#title.ttl>.stage{position:absolute;z-index:1;top:0;bottom:0;left:50%;width:84.47cqw;transform:translateX(-50%)}
+#title.ttl>.stage{
+  position:absolute;z-index:1;
+  left:50%;top:50%;
+  bottom:auto;
+  width:min(84.47cqw,56.31dvh);
+  aspect-ratio:2/3;
+  transform:translate(-50%,-50%);
+}
 .stage>*{position:absolute}
 .stage>img{display:block;height:auto;max-width:none;-webkit-user-select:none;user-select:none;pointer-events:none}
 .stage .ch{left:1%;top:10.8%;width:98%;filter:drop-shadow(0 0 1.4cqw rgba(190,120,255,.6));animation:tfloat 4.2s ease-in-out infinite}
@@ -121,10 +128,6 @@ kbd{background:var(--panel);border:1px solid var(--panel2);border-radius:3px;pad
 .stage .wolfmate{right:-8%;top:34%;width:80%;rotate:45deg;z-index:0;filter:drop-shadow(0 0 1.2cqw rgba(190,120,255,.55));animation:wolfFloat 4.2s ease-in-out -1s infinite}
 @keyframes wolfFloat{50%{transform:translateY(-.8cqw)}}
 .stage .logo{left:8%;top:53.5%;width:84%;z-index:1;filter:drop-shadow(0 .6cqw 1cqw rgba(20,10,80,.55));animation:tfloat 4.2s ease-in-out -1.4s infinite}
-/* タブレット表示のみ：タイトルロゴを少し縮小 */
-@media (min-width:600px) and (pointer:coarse) and (hover:none){
-  .stage .logo{left:10%;width:80%}
-}
 .stage .sub{left:0;width:100%;top:78.4%;margin:0;text-align:center;font:700 3.6cqw/1.5 var(--ui);letter-spacing:.04em;color:#fff;padding:.5cqw 0;background:linear-gradient(90deg,transparent,rgba(24,12,96,.78) 8%,rgba(24,12,96,.78) 92%,transparent);text-shadow:0 0 .5cqw #7a4cff,.2cqw 0 0 #2a1a7a,-.2cqw 0 0 #2a1a7a,0 .2cqw 0 #2a1a7a,0 -.2cqw 0 #2a1a7a}
 .stage .startbtn{left:15%;width:70%;top:80.6%;background:none;border:0;padding:0;margin:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 0 1.6cqw rgba(200,120,255,.85));animation:tpulse 1.7s ease-in-out infinite}
 .stage .startbtn img{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none}

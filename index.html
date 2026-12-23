@@ -1066,7 +1066,7 @@ const titleHTML=$('#title').innerHTML;
 function showTitle(){
   const t=$('#title');t.innerHTML=titleHTML;t.className='ttl';t.hidden=false;mode='title';$('#battle').hidden=true;$('#hud').hidden=true;
     $('#howb').onclick=()=>{$('#how').hidden=false};$('#howx').onclick=()=>{$('#how').hidden=true};
-  const has=load();const wolfmate=t.querySelector('.wolfmate');if(wolfmate)wolfmate.hidden=!(has&&has.luna);const st=$('#start');st.onclick=()=>startGame(true);
+  const has=load();const wolfmate=t.querySelector('.wolfmate');if(wolfmate)wolfmate.hidden=!(has&&has.luna);const st=$('#start');st.onclick=async()=>{if(st.disabled)return;st.disabled=true;const se=new Audio('fantasy_start_crystal.wav');se.preload='auto';try{const ended=new Promise(resolve=>{se.addEventListener('ended',resolve,{once:true});se.addEventListener('error',resolve,{once:true});});await se.play();await ended;}catch(e){}startGame(true);};
   if(has){const c=$('#cont');c.hidden=false;c.innerHTML='<button class="big" id="cb">つづきから</button>';$('#cb').onclick=()=>{S=has;S.luna=!!S.luna;startGame(false)}}
 }
 async function startGame(isNew){

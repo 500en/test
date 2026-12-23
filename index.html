@@ -1163,8 +1163,8 @@ function speak(text){
   stopFace();const b=$('#hbubble');b.hidden=false;b.textContent='';let i=0;
   const step=()=>{
     b.textContent=text.slice(0,++i);
-    if(i<text.length){if(i%3===0)frame([3,0,1,0][(i/3)%4]);later(step,55)}
-    else{frame(0);blink();later(()=>b.hidden=true,3500)}
+    if(i<text.length){later(step,55)}
+    else{blink();later(()=>b.hidden=true,3500)}
   };
   step();
 }

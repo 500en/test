@@ -313,10 +313,8 @@ body{
 .hchar{position:absolute;left:26.7%;top:28.35%;width:44.44%;height:56.25%;pointer-events:none}
 .hshadow{position:absolute;left:24%;right:24%;bottom:.2%;height:3.5%;border-radius:50%;background:radial-gradient(rgba(90,45,40,.45),transparent 70%)}
 .hbody{position:absolute;inset:0;transform-origin:50% 98%;animation:hbreath 3.4s ease-in-out infinite}
-.hbody.hop{animation:hhop .5s ease}
 .hsprite{position:absolute;inset:0;background:url(home_sasa.webp) 0 0/400% 100% no-repeat}
 @keyframes hbreath{50%{transform:scale(1.006,1.012)}}
-@keyframes hhop{30%{transform:translateY(-3%) scale(.99,1.02)}60%{transform:scale(1.015,.985)}}
 .htap{position:absolute;left:12%;right:12%;top:4%;bottom:2%;pointer-events:auto;cursor:pointer;background:none;border:0;padding:0;-webkit-tap-highlight-color:transparent}
 .hspark{position:absolute;color:#fff6c2;text-shadow:0 0 6px #ffd36e,0 0 2px #fff;pointer-events:none;animation:ttw 2.4s ease-in-out var(--d,0s) infinite}
 .hui{position:absolute;top:0;bottom:0;left:0;right:0;margin:0 auto;max-width:max(56.25cqh,min(100cqw,75cqh));font-family:var(--ui);font-weight:700;font-size:clamp(11px,min(3.7cqw,2.1cqh),22px);pointer-events:none}
@@ -340,7 +338,7 @@ body{
 .hsub{display:flex;gap:.6em}
 .hsub button{padding:.3em 1.2em;border-radius:99px;border:2px solid #e6d4ff;background:rgba(36,22,70,.85);color:#fff;font-size:.85em}
 #menu{z-index:3}#choice,#dlg{z-index:4}#toast{z-index:9}
-@media (prefers-reduced-motion:reduce){#home,.hbody,.hbody.hop,.hspark{animation:none}}
+@media (prefers-reduced-motion:reduce){#home,.hbody,.hspark{animation:none}}
 
 </style>
 <div id="startupSplash" aria-label="Vlog no sasa project credits">
@@ -1180,11 +1178,9 @@ function homeLines(){
 }
 function tapSasa(){
   if(busy)return;
-  const h=$('#hbody');h.classList.remove('hop');void h.offsetWidth;h.classList.add('hop');
   stopFace();frame(0);sfx('magic');
   later(()=>{const a=homeLines();speak(a[lineNo++%a.length])},450);
 }
-$('#hbody').addEventListener('animationend',e=>e.currentTarget.classList.remove('hop'));
 function refreshHome(){
   const has=!!load();
   $('#hlv').textContent=`Lv${S.lv}`;

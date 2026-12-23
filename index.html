@@ -954,7 +954,7 @@ function setBgm(n){
     bn++;
   },th.beat*1000);
 }
-const themeOf=()=>mode==='battle'?'battle':(mode==='title'||!A)?'title':(THEMES[A.id]?A.id:'meadow');
+const themeOf=()=>mode==='battle'?'battle':(mode==='title'||!A)?null:(THEMES[A.id]?A.id:'meadow');
 setInterval(()=>setBgm(themeOf()),300);
 const sndB=$('#snd');
 const sndUI=()=>{sndB.classList.toggle('off',!AU.on);sndB.textContent=AU.on?'♪ ON':'♪ OFF'};

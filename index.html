@@ -261,7 +261,59 @@ body{
   #bcmd.g2{grid-template-columns:1fr 1fr}
 }
 
+
+/* ===== PWA起動時クレジット画面 ===== */
+#startupSplash{
+  position:fixed;inset:0;z-index:99999;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;padding:env(safe-area-inset-top,24px) 20px env(safe-area-inset-bottom,24px);
+  background:linear-gradient(180deg,#f2f8fb 0%,#e8f1f7 100%);
+  color:#171717;font-family:var(--ui,'Zen Maru Gothic',sans-serif);
+  opacity:1;visibility:visible;
+  transition:opacity .75s ease,visibility .75s ease;
+}
+#startupSplash.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+#startupSplash .skip{
+  position:absolute;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));
+  padding:10px 19px;border:1px solid rgba(35,55,70,.22);border-radius:999px;
+  background:rgba(255,255,255,.68);color:#34424c;
+  font:600 14px/1.2 inherit;letter-spacing:.04em;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+#startupSplash .skip:active{background:rgba(255,255,255,.95)}
+#startupSplash .credits{
+  width:100%;display:flex;flex-direction:column;align-items:center;
+  text-align:center;gap:clamp(18px,4.2vh,38px);
+}
+#startupSplash .credit{
+  margin:0;opacity:0;transform:translateY(-18px);
+  animation:startupCreditIn .85s cubic-bezier(.2,.7,.25,1) forwards;
+  font-weight:700;letter-spacing:.025em;line-height:1.35;
+}
+#startupSplash .credit:nth-child(1){font-size:clamp(23px,6vw,34px);animation-delay:.35s}
+#startupSplash .credit:nth-child(2){font-size:clamp(17px,4.5vw,23px);margin-top:clamp(12px,2.5vh,24px);animation-delay:1.15s}
+#startupSplash .credit:nth-child(3){font-size:clamp(17px,4.5vw,23px);font-weight:500;animation-delay:1.9s}
+#startupSplash .credit:nth-child(4){font-size:clamp(16px,4.2vw,21px);margin-top:clamp(12px,2.5vh,24px);animation-delay:2.65s}
+#startupSplash .credit:nth-child(5){font-size:clamp(22px,5.8vw,30px);animation-delay:3.4s}
+@keyframes startupCreditIn{
+  to{opacity:1;transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  #startupSplash .credit{animation:none;opacity:1;transform:none}
+  #startupSplash{transition:none}
+}
+
 </style>
+<div id="startupSplash" aria-label="Vlog no sasa project credits">
+  <div class="credits">
+    <p class="credit">Vlog no sasa project</p>
+    <p class="credit">Special Thanks</p>
+    <p class="credit">さーさ先生、うるふ</p>
+    <p class="credit">webapp developer</p>
+    <p class="credit">500en</p>
+  </div>
+  <button class="skip" id="skipStartup" type="button">スキップ</button>
+</div>
 <div id="wrap">
 <div id="screen">
 <canvas id="c" width="480" height="720"></canvas>
@@ -1139,5 +1191,27 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   });
 }
+</script>
+<script>
+
+// 起動時クレジットを順番に表示。スキップ操作にも対応
+(() => {
+  const splash = document.getElementById('startupSplash');
+  if (!splash) return;
+
+  let dismissed = false;
+  const finish = () => {
+    if (dismissed) return;
+    dismissed = true;
+    splash.classList.add('is-leaving');
+    window.setTimeout(() => splash.remove(), 850);
+  };
+
+  const skip = document.getElementById('skipStartup');
+  if (skip) skip.addEventListener('click', finish, { once: true });
+
+  window.setTimeout(finish, 5600);
+})();
+
 </script>
 </body></html>

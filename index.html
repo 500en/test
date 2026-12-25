@@ -373,9 +373,6 @@ body{
 <div class="hchar"><div class="hshadow"></div><div class="hbody" id="hbody"><div class="hsprite" id="hsprite" role="img" aria-label="さーさ"></div><button type="button" class="htap" id="htap" aria-label="さーさに話しかける"></button>
 <span class="hspark" style="left:1%;top:14%;--d:0s">✦</span><span class="hspark" style="left:27%;top:12%;--d:.8s">✦</span><span class="hspark" style="left:4%;top:31%;--d:1.6s">✧</span></div></div></div>
 <div class="hui">
-<div class="hcard"><div class="hname"><span class="hlv" id="hlv"></span>さーさ</div>
-<div class="hstat"><span>HP</span><div class="bar"><div id="hhpb"></div></div><span id="hhp"></span></div>
-<div class="hstat"><span>MP</span><div class="bar mp"><div id="hmpb"></div></div><span id="hmp"></span></div></div>
 <button type="button" class="story" id="hgo">
 <span class="sbg" id="sbg"></span><span class="sfade"></span><span class="sframe"></span>
 <span class="shead">メインストーリー<small>MAIN STORY</small></span>
@@ -1230,9 +1227,6 @@ function tapSasa(){
 }
 function refreshHome(){
   const has=!!load();
-  $('#hlv').textContent=`Lv${S.lv}`;
-  $('#hhp').textContent=`${S.hp}/${S.mhp}`;$('#hmp').textContent=`${S.mp}/${S.mmp}`;
-  $('#hhpb').style.width=`${100*S.hp/S.mhp}%`;$('#hmpb').style.width=`${100*S.mp/S.mmp}%`;
   refreshStory();
   $('#hnew').hidden=!has;
 }

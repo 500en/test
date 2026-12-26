@@ -1262,11 +1262,13 @@ function refreshStory(){
   $('#sname').textContent=QUEST_CHAPTER.title;
   $('#sgo').textContent='クエストを選ぶ';
 }
-let homeTimers=[],blinkT=0,talkT=0,hideT=0,lineNo=0;
+let homeTimers=[],blinkT=0,talkT=0,hideT=0,lineNo=0,homeVoice=null;
 ['home_bg.webp','home_sasa.webp'].forEach(u=>{new Image().src=u});
 const frame=i=>{$('#hsprite').style.backgroundPosition=`${i*100/3}% 0`};
 const later=(fn,ms)=>{const t=setTimeout(fn,ms);homeTimers.push(t);return t};
-function closeHome(){homeTimers.forEach(clearTimeout);homeTimers=[];$('#home').hidden=true;$('#quest').hidden=true}
+function stopHomeVoice(){if(homeVoice){homeVoice.pause();homeVoice.currentTime=0;homeVoice=null}}
+function playHomeVoice(src){stopHomeVoice();homeVoice=new Audio(src);homeVoice.preload='auto';homeVoice.volume=1;const p=homeVoice.play();if(p&&typeof p.catch==='function')p.catch(()=>{});}
+function closeHome(){homeTimers.forEach(clearTimeout);homeTimers=[];stopHomeVoice();$('#home').hidden=true;$('#quest').hidden=true}
 // まばたき：0=通常 1=半目 2=閉じ目 3=おしゃべり
 function blink(){
   blinkT=later(()=>{
@@ -1308,7 +1310,10 @@ function showHome(){
   mode='home';held=[];tapT=null;player.mv=null;
   $('#title').hidden=true;$('#battle').hidden=true;$('#hud').hidden=true;$('#home').hidden=false;
   syncFieldBgm();refreshHome();frame(0);$('#hbubble').hidden=true;
-  later(()=>speak(saved?'おかえり。続きを歩こうか。':'はじめまして。わたしは、さーさ。'),500);
+  // 初回／再訪のあいさつに対応する音声を再生（11.wav・12.wav は index.html と同じ場所に配置）
+  const greeting=saved?'おかえり。続きを歩こうか。':'はじめまして。わたしは、さーさ。';
+  playHomeVoice(saved?'12.wav':'11.wav');
+  later(()=>speak(greeting),500);
 }
 // ---- quest select ----
 // ★画像の差し替え：下のファイル名で quest フォルダ（index.html と同じ場所に作る）へ画像を置くだけです。

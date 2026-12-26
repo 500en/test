@@ -323,7 +323,7 @@ body{
 @keyframes hbreath{50%{transform:scale(1.006,1.012)}}
 .htap{position:absolute;left:12%;right:12%;top:4%;bottom:2%;pointer-events:auto;cursor:pointer;background:none;border:0;padding:0;-webkit-tap-highlight-color:transparent}
 .hspark{position:absolute;color:#fff6c2;text-shadow:0 0 6px #ffd36e,0 0 2px #fff;pointer-events:none;animation:ttw 2.4s ease-in-out var(--d,0s) infinite}
-.hui{position:absolute;top:0;bottom:0;left:0;right:0;margin:0 auto;max-width:max(56.25cqh,min(100cqw,75cqh));font-family:var(--ui);font-weight:700;font-size:clamp(11px,min(3.7cqw,2.1cqh),22px);pointer-events:none}
+.hui{position:absolute;top:0;bottom:0;left:0;right:0;margin:0 auto;max-width:max(56.25cqh,min(100cqw,75cqh));font-family:var(--ui);font-weight:700;font-size:clamp(11px,min(3.7cqw,2.1cqh),40px);pointer-events:none}
 .hui button{pointer-events:auto;font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .hui button:active{filter:brightness(1.15);translate:0 1px}
 .hcard{position:absolute;left:3%;top:1.5%;width:52%;padding:.45em .7em;border-radius:1em;background:rgba(36,22,70,.82);border:2px solid #f3dca0;box-shadow:0 .2em .6em rgba(0,0,0,.3)}
@@ -352,6 +352,15 @@ body{
 .hsub button{padding:.3em 1.2em;border-radius:99px;border:2px solid #e6d4ff;background:rgba(36,22,70,.85);color:#fff;font-size:.85em}
 #menu{z-index:3}#choice,#dlg{z-index:4}#toast{z-index:9}
 @media (prefers-reduced-motion:reduce){#home,.hbody,.hspark{animation:none}}
+
+/* ===== タブレット・PC：待機画面をスマホと同じ縦長の枠に収める ===== */
+.hframe{position:absolute;top:0;bottom:0;left:0;right:0;margin:0 auto;overflow:hidden;container-type:size}
+@container (min-aspect-ratio:9/16){.hframe{width:56.25cqh;box-shadow:0 0 30px rgba(0,0,0,.55)}}
+/* 右上のボタンも枠の内側へ（待機画面のときだけ） */
+#home:not([hidden])~#topbtns{
+  right:max(1.2%,env(safe-area-inset-right,0px),calc((100% - (100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * .5625) / 2 + 8px));
+  font-size:clamp(11px,min(3.7cqw,2.1dvh),30px);
+}
 
 /* ===== 歯車メニュー ===== */
 #btnCfg{font-size:1.25em;line-height:1.2;padding:.05em .45em}
@@ -442,6 +451,7 @@ body{
 <canvas id="c" width="480" height="720"></canvas>
 <div id="hud"></div>
 <div id="home" hidden>
+<div class="hframe">
 <div class="hstage"><img class="hbg" src="home_bg.webp" alt="">
 <div class="hchar"><div class="hshadow"></div><div class="hbody" id="hbody"><div class="hsprite" id="hsprite" role="img" aria-label="さーさ"></div><button type="button" class="htap" id="htap" aria-label="さーさに話しかける"></button>
 <span class="hspark" style="left:1%;top:14%;--d:0s">✦</span><span class="hspark" style="left:27%;top:12%;--d:.8s">✦</span><span class="hspark" style="left:4%;top:31%;--d:1.6s">✧</span></div></div></div>
@@ -454,7 +464,7 @@ body{
 <span class="sgo"><span id="sgo"></span> ▶<small>START ▶</small></span>
 </button>
 <div class="hbubble" id="hbubble" hidden></div>
-</div></div>
+</div></div></div>
 <div id="quest" hidden></div>
 <div id="qclear" hidden role="dialog" aria-modal="true" aria-label="クエストクリア"><small>Quest 1-1　星降りの草原</small><h2>QUEST CLEAR!</h2><p>草原の出口にたどり着いた。</p><button type="button" class="big" id="qback">クエスト選択に戻る</button></div>
 <div id="how" hidden role="dialog" aria-modal="true" aria-label="メニュー"><div class="ctabs"><button type="button" data-tab="how">あそびかた</button><button type="button" data-tab="title">タイトルへ</button><button type="button" data-tab="new" id="tabNew">はじめから</button></div><div class="hb" data-pane="how"><div><h4>▶ 移動と調べる（スマホ・タブレット）</h4><ul><li>地面をタップ：その場所まで歩きます。指を置いたままにすると追いかけます</li><li>人や物をタップ：近づいて、話したり調べたりします</li><li>敵をタップ：近づいて戦闘が始まります</li><li>会話中は画面をタップで次へ。選択肢はタップで決定</li></ul></div><div><h4>▶ メニュー</h4><ul><li>右上の「メニュー」で、魔法・思い出・旅の記録を見られます</li><li>「魔法」タブで「お菓子の魔法」を覚えていれば、タップして回復できます</li><li>右上の「♪」で音のON/OFF</li></ul></div><div><h4>▶ 戦闘</h4><ul><li>コマンドをタップして選びます（魔法・杖・対話・逃げる）</li><li>「記憶の魔法」で相手を知ると、「対話」で戦わずに解決できることがあります</li></ul></div><div><h4>▶ パソコン</h4><ul><li>移動：<kbd>↑↓←→</kbd> / <kbd>WASD</kbd>　クリックはタップと同じ</li><li>調べる・決定：<kbd>Z</kbd> / <kbd>Enter</kbd> / <kbd>Space</kbd></li><li>メニュー・戻る：<kbd>X</kbd> / <kbd>M</kbd> / <kbd>Esc</kbd></li></ul></div><p style="font-size:.9em">旅の記録は自動で保存されます。クエスト1-1は草原の入口から始まります。</p></div><div class="hb cpane" data-pane="title" hidden><p>タイトル画面に戻ります。旅の記録は残ります。</p><button type="button" class="big" id="htitle">タイトルへ戻る</button></div><div class="hb cpane" data-pane="new" hidden><p>はじめから旅に出ると、<br>今の記録は上書きされます。</p><button type="button" class="big" id="hnew">はじめから旅に出る</button></div><button type="button" class="big" id="howx">とじる</button></div>

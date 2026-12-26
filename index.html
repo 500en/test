@@ -331,11 +331,11 @@ body{
 .hlv{background:var(--gold);color:#3a1d6e;border-radius:99px;padding:0 .6em;font-size:.85em}
 .hstat{display:grid;grid-template-columns:1.8em 1fr 4.2em;gap:.4em;align-items:center;font-size:.72em}
 .hstat span:last-child{text-align:right}
-.hbubble{position:absolute;right:18%;left:3%;top:15%;padding:.6em .9em;border-radius:1em;background:rgba(255,252,246,.95);color:#4a2a55;border:2px solid #e9a9cf;line-height:1.5;box-shadow:0 .2em .6em rgba(0,0,0,.2)}
+.hbubble{position:absolute;right:calc(3% + 10.2em);left:3%;top:15%;padding:.6em .9em;border-radius:1em;background:rgba(255,252,246,.95);color:#4a2a55;border:2px solid #e9a9cf;line-height:1.5;box-shadow:0 .2em .6em rgba(0,0,0,.2)}
 .hbubble::after{content:'';position:absolute;left:30%;bottom:-.55em;width:.9em;height:.9em;background:#fffcf6;border-right:2px solid #e9a9cf;border-bottom:2px solid #e9a9cf;transform:rotate(45deg)}
 .hbottom{position:absolute;left:4%;right:4%;bottom:2%;display:flex;flex-direction:column;align-items:center;gap:.6em}
 /* ===== メインストーリーのカード ===== */
-.hui button.story{position:absolute;right:3%;bottom:4.4em;width:11.6em;aspect-ratio:403/569;display:flex;flex-direction:column;padding:.3em;border:2px solid #d9bd7c;border-radius:.9em;overflow:hidden;background:#f7f3e8;color:#2c2a33;text-align:center;line-height:1.3;box-shadow:0 .3em 1em rgba(0,0,0,.45)}
+.hui button.story{position:absolute;right:3%;top:max(9%,4.2em);font-size:.82em;width:11.6em;aspect-ratio:403/569;display:flex;flex-direction:column;padding:.3em;border:2px solid #d9bd7c;border-radius:.9em;overflow:hidden;background:#f7f3e8;color:#2c2a33;text-align:center;line-height:1.3;box-shadow:0 .3em 1em rgba(0,0,0,.45)}
 /* 背景画像：JSの STORY で指定。画像が無いときは下のグラデーションを表示 */
 .story .sbg{position:absolute;inset:0;background:linear-gradient(#6f97b8,#a9c3c9 45%,#f4efe2 75%);background-size:cover;background-position:center}
 .story .sfade{position:absolute;inset:0;background:linear-gradient(rgba(20,30,55,.25),transparent 40%,rgba(250,247,238,.9) 62%,rgba(250,247,238,.97))}
@@ -353,6 +353,13 @@ body{
 #menu{z-index:3}#choice,#dlg{z-index:4}#toast{z-index:9}
 @media (prefers-reduced-motion:reduce){#home,.hbody,.hspark{animation:none}}
 
+/* ===== 歯車メニュー ===== */
+#btnCfg{font-size:1.25em;line-height:1.2;padding:.05em .45em}
+#how{z-index:20!important}
+.ctabs{display:flex;gap:.3em}
+.ctabs button{flex:1;font:inherit;padding:.4em .2em;border:0;border-radius:4px;background:var(--panel);color:var(--dim);cursor:pointer;white-space:nowrap;touch-action:manipulation}
+.ctabs button.on{background:var(--panel2);color:var(--pink)}
+#how .cpane{align-items:center;justify-content:center;text-align:center;gap:1em}
 </style>
 <div id="startupSplash" aria-label="Vlog no sasa project credits">
   <div class="credits">
@@ -381,14 +388,14 @@ body{
 <span class="sgo"><span id="sgo"></span> ▶<small>START ▶</small></span>
 </button>
 <div class="hbubble" id="hbubble" hidden></div>
-<div class="hbottom"><div class="hsub"><button type="button" id="hhow">あそびかた</button><button type="button" id="htitle">タイトルへ</button><button type="button" id="hnew">はじめから</button></div></div>
 </div></div>
+<div id="how" hidden role="dialog" aria-modal="true" aria-label="メニュー"><div class="ctabs"><button type="button" data-tab="how">あそびかた</button><button type="button" data-tab="title">タイトルへ</button><button type="button" data-tab="new" id="tabNew">はじめから</button></div><div class="hb" data-pane="how"><div><h4>▶ 移動と調べる（スマホ・タブレット）</h4><ul><li>地面をタップ：その場所まで歩きます。指を置いたままにすると追いかけます</li><li>人や物をタップ：近づいて、話したり調べたりします</li><li>敵をタップ：近づいて戦闘が始まります</li><li>会話中は画面をタップで次へ。選択肢はタップで決定</li></ul></div><div><h4>▶ メニュー</h4><ul><li>右上の「メニュー」で、魔法・思い出・旅の記録を見られます</li><li>「魔法」タブで「お菓子の魔法」を覚えていれば、タップして回復できます</li><li>右上の「♪」で音のON/OFF</li></ul></div><div><h4>▶ 戦闘</h4><ul><li>コマンドをタップして選びます（魔法・杖・対話・逃げる）</li><li>「記憶の魔法」で相手を知ると、「対話」で戦わずに解決できることがあります</li></ul></div><div><h4>▶ パソコン</h4><ul><li>移動：<kbd>↑↓←→</kbd> / <kbd>WASD</kbd>　クリックはタップと同じ</li><li>調べる・決定：<kbd>Z</kbd> / <kbd>Enter</kbd> / <kbd>Space</kbd></li><li>メニュー・戻る：<kbd>X</kbd> / <kbd>M</kbd> / <kbd>Esc</kbd></li></ul></div><p style="font-size:.9em">旅の記録は自動で保存されます。スタート後の「ストーリーへ進む」で再開できます。</p></div><div class="hb cpane" data-pane="title" hidden><p>タイトル画面に戻ります。旅の記録は残ります。</p><button type="button" class="big" id="htitle">タイトルへ戻る</button></div><div class="hb cpane" data-pane="new" hidden><p>はじめから旅に出ると、<br>今の記録は上書きされます。</p><button type="button" class="big" id="hnew">はじめから旅に出る</button></div><button type="button" class="big" id="howx">とじる</button></div>
 <div id="battle" hidden><div id="binfo" class="box"></div><div id="einfo" class="box"></div><div id="bcmd" class="box" hidden></div><div id="blog" class="box"></div></div>
 <div id="dlg" class="box" hidden><div id="dname"></div><div id="dtext"></div><div id="dnext">▼</div></div>
 <div id="choice" class="box" hidden></div>
 <div id="menu" class="box" hidden><div id="tabs"></div><div id="mbody"></div></div>
 <div id="toast" class="box" hidden></div>
-<div id="topbtns"><button id="snd" class="snd" type="button" aria-label="サウンド切り替え">♪ ON</button><button id="btnHome" class="gbtn" type="button" hidden>ホーム</button><button id="btnMenu" class="gbtn" type="button" hidden>メニュー</button></div>
+<div id="topbtns"><button id="snd" class="snd" type="button" aria-label="サウンド切り替え">♪ ON</button><button id="btnHome" class="gbtn" type="button" hidden>ホーム</button><button id="btnMenu" class="gbtn" type="button" hidden>メニュー</button><button id="btnCfg" class="gbtn" type="button" aria-label="メニューを開く" hidden>⚙︎</button></div>
 <div id="title" class="ttl"><div class="stage">
 <span class="sp" style="left:10%;top:5%;font-size:4.5cqw;--d:0s">✦</span><span class="sp" style="left:84%;top:3%;font-size:5.5cqw;--d:.6s">✦</span><span class="sp" style="left:93%;top:16%;font-size:3cqw;--d:1.2s">✦</span><span class="sp" style="left:4%;top:31%;font-size:3.5cqw;--d:.9s">✦</span><span class="sp" style="left:91%;top:42%;font-size:4cqw;--d:1.7s">✦</span><span class="sp" style="left:6%;top:58%;font-size:3cqw;--d:.3s">✦</span><span class="sp" style="left:93%;top:72%;font-size:5cqw;--d:1.4s">✦</span><span class="sp" style="left:32%;top:9%;font-size:2.5cqw;--d:2s">✦</span>
 <i class="shoot"></i><i class="shoot s2"></i>
@@ -399,26 +406,21 @@ body{
 
 <button type="button" class="startbtn" id="start" aria-label="タップでスタート"><img src="start_button.webp" alt="タップでスタート" draggable="false"></button>
 
-</div><div id="how" hidden><h3>あそびかた</h3><div class="hb"><div><h4>▶ 移動と調べる（スマホ・タブレット）</h4><ul><li>地面をタップ：その場所まで歩きます。指を置いたままにすると追いかけます</li><li>人や物をタップ：近づいて、話したり調べたりします</li><li>敵をタップ：近づいて戦闘が始まります</li><li>会話中は画面をタップで次へ。選択肢はタップで決定</li></ul></div><div><h4>▶ メニュー</h4><ul><li>右上の「メニュー」で、魔法・思い出・旅の記録を見られます</li><li>「魔法」タブで「お菓子の魔法」を覚えていれば、タップして回復できます</li><li>右上の「♪」で音のON/OFF</li></ul></div><div><h4>▶ 戦闘</h4><ul><li>コマンドをタップして選びます（魔法・杖・対話・逃げる）</li><li>「記憶の魔法」で相手を知ると、「対話」で戦わずに解決できることがあります</li></ul></div><div><h4>▶ パソコン</h4><ul><li>移動：<kbd>↑↓←→</kbd> / <kbd>WASD</kbd>　クリックはタップと同じ</li><li>調べる・決定：<kbd>Z</kbd> / <kbd>Enter</kbd> / <kbd>Space</kbd></li><li>メニュー・戻る：<kbd>X</kbd> / <kbd>M</kbd> / <kbd>Esc</kbd></li></ul></div><p style="font-size:.9em">旅の記録は自動で保存されます。スタート後の「ストーリーへ進む」で再開できます。</p></div><button class="big" id="howx">とじる</button></div></div>
+</div></div>
 </div>
 </div>
 <script>
 'use strict';
 const $=s=>document.querySelector(s);
 
-// 遊び方パネルはタイトル画面の内側に置かれていると、待機画面(#home)
-// 表示中にタイトル画面ごと隠れてしまう。画面全体の直下へ移動して共通表示にする。
-const howPanel = $('#how');
-if (howPanel) {
-  $('#screen').appendChild(howPanel);
-  howPanel.style.zIndex = '20';
-  howPanel.setAttribute('role', 'dialog');
-  howPanel.setAttribute('aria-modal', 'true');
-  howPanel.setAttribute('aria-label', 'あそびかた');
-  const closeHow = () => { howPanel.hidden = true; };
-  $('#howx')?.addEventListener('click', closeHow);
-  $('#hhow')?.addEventListener('click', () => { howPanel.hidden = false; });
+// 歯車ボタンのメニュー（あそびかた／タイトルへ／はじめから）
+function cfgTab(name){
+  document.querySelectorAll('.ctabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===name));
+  document.querySelectorAll('#how [data-pane]').forEach(p=>p.hidden=p.dataset.pane!==name);
 }
+document.querySelectorAll('.ctabs button').forEach(b=>b.onclick=()=>cfgTab(b.dataset.tab));
+$('#btnCfg').onclick=()=>{cfgTab('how');$('#how').hidden=false};
+$('#howx').onclick=()=>{$('#how').hidden=true};
 const W=22,H=15,T=16;
 const CW=160,CH=240;let camX=0;
 const SPELLS={
@@ -912,7 +914,9 @@ function press(k){
 async function run(fn){busy++;try{await fn()}catch(e){console.error(e)}finally{busy--}}
 const KEYS={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',z:'ok',Z:'ok',Enter:'ok',' ':'ok',x:'back',X:'back',Escape:'back',m:'back',M:'back',W:'up',A:'left',S:'down',D:'right'};
 const DK={up:0,right:1,down:2,left:3};
-addEventListener('keydown',e=>{const k=KEYS[e.key];if(!k)return;if(mode!=='title')e.preventDefault();
+addEventListener('keydown',e=>{const k=KEYS[e.key];if(!k)return;
+  if(!$('#how').hidden){if(k==='back')$('#how').hidden=true;return}
+  if(mode!=='title')e.preventDefault();
   if(k in DK){tapT=null;if(!held.includes(DK[k]))held.push(DK[k]);press(k)}else if(!e.repeat)press(k)});
 addEventListener('keyup',e=>{const k=KEYS[e.key];if(k in DK)held=held.filter(d=>d!==DK[k])});
 addEventListener('blur',()=>held=[]);
@@ -1103,7 +1107,7 @@ function autoStep(){
 }
 const btnMenu=$('#btnMenu');
 btnMenu.onclick=()=>{if(mode==='map'&&!busy)press('back')};
-setInterval(()=>{const play=mode==='map'&&!busy;btnMenu.hidden=!play;$('#btnHome').hidden=!play;sndB.hidden=!(play||mode==='title'||(mode==='home'&&!busy))},100);
+setInterval(()=>{const play=mode==='map'&&!busy;btnMenu.hidden=!play;$('#btnCfg').hidden=!(mode==='home'&&!busy);$('#btnHome').hidden=!play;sndB.hidden=!(play||mode==='title'||(mode==='home'&&!busy))},100);
 function loop(t){
   requestAnimationFrame(loop);if(!S||mode==='title'||mode==='home'||!A)return;
   const dt=Math.min(50,t-last);last=t;
@@ -1228,7 +1232,7 @@ function tapSasa(){
 function refreshHome(){
   const has=!!load();
   refreshStory();
-  $('#hnew').hidden=!has;
+  $('#tabNew').hidden=!has;
 }
 function showHome(){
   $('#how').hidden=true;closeHome();const saved=load();S=saved||newState();S.luna=!!S.luna;
@@ -1243,10 +1247,7 @@ function goAdventure(){if(mode==='home'&&!busy)startGame(!load())}
 $('#htap').onclick=tapSasa;
 $('#hgo').onclick=goAdventure;
 $('#htitle').onclick=()=>{if(!busy)showTitle()};
-$('#hnew').onclick=()=>{if(!busy)run(async()=>{
-  toast('はじめると今の記録は上書きされます');
-  if(await ch(['やめる','はじめから旅に出る'])===1)setTimeout(()=>startGame(true),0);
-})};
+$('#hnew').onclick=()=>{if(!busy){$('#how').hidden=true;startGame(true)}};
 $('#btnHome').onclick=()=>{if(mode==='map'&&!busy){save();showHome()}};
 showTitle();
 // ---- battle ----

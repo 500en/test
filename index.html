@@ -434,6 +434,117 @@ body{
 .qnav span{width:2.6em;height:2.6em;display:flex;align-items:center;justify-content:center}
 .qnav span b{font-size:1.7em;font-weight:400;line-height:1}
 @media (prefers-reduced-motion:reduce){.qnode.sel .qicon{animation:none}}
+
+
+/* ===== iPad / Safari：クエストカードのレイアウト安定化 ===== */
+#quest{
+  overflow:hidden;
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+}
+#quest .qcol{
+  width:100%;
+  height:100%;
+  min-height:0;
+  max-width:min(100%, 70vh);
+  box-sizing:border-box;
+  font-size:clamp(10px, min(1.8vh, 3.5vw), 22px);
+}
+#quest .qhead,
+#quest .qnav{
+  flex:0 0 auto;
+}
+#quest .qhero{
+  flex:1 1 18%;
+  min-height:0;
+}
+#quest .qmap{
+  flex:0 1 16.5em;
+  min-height:7em;
+  max-height:24%;
+}
+#quest .qpanel{
+  flex:0 1 auto;
+  min-height:0;
+  max-height:42%;
+  box-sizing:border-box;
+  overflow-y:auto;
+  overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+  touch-action:pan-y;
+}
+#quest .qpanel h3,
+#quest .qpanel .qdesc{
+  overflow-wrap:anywhere;
+  word-break:normal;
+}
+#quest .qinfo{
+  grid-template-columns:minmax(0,2fr) minmax(0,3fr);
+  min-width:0;
+}
+#quest .qinfo>div,
+#quest .qmission{
+  min-width:0;
+}
+#quest .qslots{
+  flex-wrap:wrap;
+}
+#quest .qlow{
+  grid-template-columns:minmax(3.8em,4.6em) minmax(0,1fr) minmax(5.8em,6.6em);
+  align-items:center;
+}
+#quest .qmission{
+  overflow-wrap:anywhere;
+}
+#quest .qstart{
+  max-width:100%;
+  min-width:0;
+  height:auto;
+  aspect-ratio:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:.25em;
+}
+#quest .qstart span,
+#quest .qstart small{
+  max-width:100%;
+  white-space:normal;
+  text-align:center;
+  overflow-wrap:anywhere;
+}
+#quest .qnav{
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+#quest .qnav button{
+  min-width:0;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  line-height:1.2;
+}
+#quest .qnav span{
+  flex:none;
+}
+@media (max-width:600px){
+  #quest .qcol{max-width:100%;font-size:clamp(10px,min(3.5vw,1.8vh),18px)}
+  #quest .qpanel{max-height:45%;padding:.45em .5em}
+  #quest .qlow{grid-template-columns:3.6em minmax(0,1fr) 5.5em;gap:.3em}
+  #quest .qparty{white-space:normal!important;text-align:center}
+  #quest .qparty span{width:3em;height:3em}
+  #quest .qstart{width:5.5em}
+  #quest .qnav button{font-size:.62em;padding:.25em 0}
+}
+@media (orientation:landscape) and (max-height:600px){
+  #quest .qcol{max-width:min(100%,78vh);font-size:clamp(9px,min(1.8vh,2.4vw),16px)}
+  #quest .qhead{padding:.25em .4em}
+  #quest .qhero{flex-basis:12%}
+  #quest .qmap{flex-basis:12em;min-height:5em;max-height:22%}
+  #quest .qpanel{max-height:44%;gap:.25em;padding:.35em .5em}
+  #quest .qnav button{font-size:.62em}
+}
+
 </style>
 <div id="startupSplash" aria-label="Vlog no sasa project credits">
   <div class="credits">

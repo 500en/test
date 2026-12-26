@@ -361,6 +361,11 @@ body{
 .ctabs button.on{background:var(--panel2);color:var(--pink)}
 #how .cpane{align-items:center;justify-content:center;text-align:center;gap:1em}
 
+/* ===== クエストクリア画面 ===== */
+#qclear{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1em;padding:0 6%;text-align:center;background:radial-gradient(ellipse at 50% 40%,rgba(58,49,128,.96),rgba(11,13,34,.96))}
+#qclear h2{margin:0;font-weight:400;font-size:2.2em;color:var(--gold);letter-spacing:.08em;text-shadow:0 0 .6em #ffd36e88}
+#qclear p{margin:0}
+
 /* ===== クエスト選択画面 ===== */
 #quest{position:absolute;inset:0;z-index:5;overflow:hidden;container-type:size;background:#0d0f2b;font-family:var(--ui);font-weight:700;line-height:1.35}
 /* 画像が読み込めたときだけ .img が付き、仮の絵（中の文字や図形）を隠します */
@@ -378,7 +383,6 @@ body{
 .qhero{flex:1 1 0;min-height:0;position:relative;overflow:hidden;background:linear-gradient(#17194a,#46368a 62%,#8a63a8 80%,#1c3550)}
 #quest .qhero.img{background-size:cover!important}
 .qhero>svg{position:absolute;left:0;bottom:0;width:100%;height:100%}
-.qfield{position:absolute;right:.6em;top:.6em;padding:.25em .9em;border-radius:99px;border:2px solid #e6d4ff;background:rgba(24,18,70,.82);font-size:.85em!important;color:#fff!important}
 .qmap{flex:0 0 16.5em;position:relative}
 .qmap>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #quest button.qnode{position:absolute;transform:translate(-50%,0);width:7.6em;display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;color:#fff;text-shadow:0 0 .3em #000,0 .1em .2em #000}
@@ -391,6 +395,8 @@ body{
 .qnode.sel .qicon{filter:drop-shadow(0 0 .6em #ffd36e) drop-shadow(0 0 .2em #fff);animation:qbob 1.6s ease-in-out infinite}
 @keyframes qbob{50%{transform:translateY(-.3em)}}
 .qtag{position:absolute;right:-.2em;top:-.3em;z-index:2;font-size:.85em;color:#ffb45a;text-shadow:0 0 .2em #5a1500,0 .1em 0 #5a1500}
+.qnode.locked .icoimg,.qnode.locked b{filter:grayscale(1) brightness(.5)}
+.qlock{position:absolute;left:0;right:0;top:1.1em;z-index:2;text-align:center;font-size:1.5em}
 .qtag.clear{top:auto;bottom:-.1em;color:#ffe27a;text-align:center;line-height:1.1}
 .qnode b{font-size:.86em;white-space:nowrap}
 .qnode b em{font-style:normal;color:#ff6a6a}
@@ -450,7 +456,8 @@ body{
 <div class="hbubble" id="hbubble" hidden></div>
 </div></div>
 <div id="quest" hidden></div>
-<div id="how" hidden role="dialog" aria-modal="true" aria-label="メニュー"><div class="ctabs"><button type="button" data-tab="how">あそびかた</button><button type="button" data-tab="title">タイトルへ</button><button type="button" data-tab="new" id="tabNew">はじめから</button></div><div class="hb" data-pane="how"><div><h4>▶ 移動と調べる（スマホ・タブレット）</h4><ul><li>地面をタップ：その場所まで歩きます。指を置いたままにすると追いかけます</li><li>人や物をタップ：近づいて、話したり調べたりします</li><li>敵をタップ：近づいて戦闘が始まります</li><li>会話中は画面をタップで次へ。選択肢はタップで決定</li></ul></div><div><h4>▶ メニュー</h4><ul><li>右上の「メニュー」で、魔法・思い出・旅の記録を見られます</li><li>「魔法」タブで「お菓子の魔法」を覚えていれば、タップして回復できます</li><li>右上の「♪」で音のON/OFF</li></ul></div><div><h4>▶ 戦闘</h4><ul><li>コマンドをタップして選びます（魔法・杖・対話・逃げる）</li><li>「記憶の魔法」で相手を知ると、「対話」で戦わずに解決できることがあります</li></ul></div><div><h4>▶ パソコン</h4><ul><li>移動：<kbd>↑↓←→</kbd> / <kbd>WASD</kbd>　クリックはタップと同じ</li><li>調べる・決定：<kbd>Z</kbd> / <kbd>Enter</kbd> / <kbd>Space</kbd></li><li>メニュー・戻る：<kbd>X</kbd> / <kbd>M</kbd> / <kbd>Esc</kbd></li></ul></div><p style="font-size:.9em">旅の記録は自動で保存されます。スタート後の「ストーリーへ進む」で再開できます。</p></div><div class="hb cpane" data-pane="title" hidden><p>タイトル画面に戻ります。旅の記録は残ります。</p><button type="button" class="big" id="htitle">タイトルへ戻る</button></div><div class="hb cpane" data-pane="new" hidden><p>はじめから旅に出ると、<br>今の記録は上書きされます。</p><button type="button" class="big" id="hnew">はじめから旅に出る</button></div><button type="button" class="big" id="howx">とじる</button></div>
+<div id="qclear" hidden role="dialog" aria-modal="true" aria-label="クエストクリア"><small>Quest 1-1　星降りの草原</small><h2>QUEST CLEAR!</h2><p>草原の出口にたどり着いた。</p><button type="button" class="big" id="qback">クエスト選択に戻る</button></div>
+<div id="how" hidden role="dialog" aria-modal="true" aria-label="メニュー"><div class="ctabs"><button type="button" data-tab="how">あそびかた</button><button type="button" data-tab="title">タイトルへ</button><button type="button" data-tab="new" id="tabNew">はじめから</button></div><div class="hb" data-pane="how"><div><h4>▶ 移動と調べる（スマホ・タブレット）</h4><ul><li>地面をタップ：その場所まで歩きます。指を置いたままにすると追いかけます</li><li>人や物をタップ：近づいて、話したり調べたりします</li><li>敵をタップ：近づいて戦闘が始まります</li><li>会話中は画面をタップで次へ。選択肢はタップで決定</li></ul></div><div><h4>▶ メニュー</h4><ul><li>右上の「メニュー」で、魔法・思い出・旅の記録を見られます</li><li>「魔法」タブで「お菓子の魔法」を覚えていれば、タップして回復できます</li><li>右上の「♪」で音のON/OFF</li></ul></div><div><h4>▶ 戦闘</h4><ul><li>コマンドをタップして選びます（魔法・杖・対話・逃げる）</li><li>「記憶の魔法」で相手を知ると、「対話」で戦わずに解決できることがあります</li></ul></div><div><h4>▶ パソコン</h4><ul><li>移動：<kbd>↑↓←→</kbd> / <kbd>WASD</kbd>　クリックはタップと同じ</li><li>調べる・決定：<kbd>Z</kbd> / <kbd>Enter</kbd> / <kbd>Space</kbd></li><li>メニュー・戻る：<kbd>X</kbd> / <kbd>M</kbd> / <kbd>Esc</kbd></li></ul></div><p style="font-size:.9em">旅の記録は自動で保存されます。クエスト1-1は草原の入口から始まります。</p></div><div class="hb cpane" data-pane="title" hidden><p>タイトル画面に戻ります。旅の記録は残ります。</p><button type="button" class="big" id="htitle">タイトルへ戻る</button></div><div class="hb cpane" data-pane="new" hidden><p>はじめから旅に出ると、<br>今の記録は上書きされます。</p><button type="button" class="big" id="hnew">はじめから旅に出る</button></div><button type="button" class="big" id="howx">とじる</button></div>
 <div id="battle" hidden><div id="binfo" class="box"></div><div id="einfo" class="box"></div><div id="bcmd" class="box" hidden></div><div id="blog" class="box"></div></div>
 <div id="dlg" class="box" hidden><div id="dname"></div><div id="dtext"></div><div id="dnext">▼</div></div>
 <div id="choice" class="box" hidden></div>
@@ -971,11 +978,12 @@ function press(k){
   if(mode==='home'&&!busy&&k==='ok'){openQuest();return}
   if(mode==='quest'){
     const n=QUEST_CHAPTER.quests.length;
-    if(k==='left'||k==='right'){questSel=(questSel+(k==='left'?n-1:1))%n;renderQuest()}
-    else if(k==='ok')toast('準備中です');
+    if(k==='left'||k==='right')selectQuest((questSel+(k==='left'?n-1:1))%n);
+    else if(k==='ok')startQuest();
     else if(k==='back')showHome();
     return;
   }
+  if(mode==='clear'){if(k==='ok')backToQuest();return}
   if(mode!=='map'||busy)return;
   if(k==='ok')run(interact);else if(k==='back'||k==='menu')run(openMenu);
 }
@@ -1096,6 +1104,7 @@ function tryMove(d){
   if(S.steps%7===0&&S.mp<S.mmp)S.mp++;if(S.steps%14===0&&S.hp<S.mhp)S.hp++;
 }
 async function useExit(ex){
+  if(A.id==='meadow'){showClear();return}
   const ok=!ex.need||(ex.need[0]==='@'?F(ex.need.slice(1)):hasSp(ex.need));
   if(!ok){await say('',ex.msg);return}
   await fadeTo(1);passTime(3);S.area=ex.to;S.x=ex.tx;S.y=ex.ty;S.dir=ex.tx<5?1:ex.tx>16?3:ex.ty<5?2:0;
@@ -1269,7 +1278,7 @@ const frame=i=>{$('#hsprite').style.backgroundPosition=`${i*100/3}% 0`};
 const later=(fn,ms)=>{const t=setTimeout(fn,ms);homeTimers.push(t);return t};
 function stopHomeVoice(){if(homeVoice){homeVoice.pause();homeVoice.currentTime=0;homeVoice=null}}
 function playHomeVoice(src){stopHomeVoice();homeVoice=new Audio(src);homeVoice.preload='auto';homeVoice.volume=1;const p=homeVoice.play();if(p&&typeof p.catch==='function')p.catch(()=>{});}
-function closeHome(){homeTimers.forEach(clearTimeout);homeTimers=[];stopHomeVoice();$('#home').hidden=true;$('#quest').hidden=true}
+function closeHome(){homeTimers.forEach(clearTimeout);homeTimers=[];stopHomeVoice();$('#home').hidden=true;$('#quest').hidden=true;$('#qclear').hidden=true}
 // まばたき：0=通常 1=半目 2=閉じ目 3=おしゃべり
 function blink(){
   blinkT=later(()=>{
@@ -1353,7 +1362,7 @@ const QUEST_CHAPTER={
   partyIcon:'quest/btn_party.webp',   // パーティ編成（透過・正方形）
   // x,y：地図内の位置（%） / tag：'new'・'clear'・'' / boss：true でボス表示
   quests:[
-    {id:'1-1',name:'クエスト名未定',desc:'クエストは準備中です。',icon:'quest/node_1-1.webp',x:13,y:29,tag:'new',enemies:[],rewards:[]},
+    {id:'1-1',name:'星降りの草原',desc:'草原を歩いて、東の出口を目指そう。',icon:'quest/node_1-1.webp',x:13,y:29,tag:'new',enemies:[],rewards:[]},
     {id:'1-2',name:'クエスト名未定',desc:'クエストは準備中です。',icon:'quest/node_1-234.webp',x:31,y:44,tag:'',enemies:[],rewards:[]},
     {id:'1-3',name:'クエスト名未定',desc:'クエストは準備中です。',icon:'quest/node_1-234.webp',x:50,y:6,tag:'',enemies:[],rewards:[]},
     {id:'1-4',name:'クエスト名未定',desc:'クエストは準備中です。',icon:'quest/node_1-234.webp',x:69,y:31,tag:'',enemies:[],rewards:[]},
@@ -1386,16 +1395,25 @@ const HERO_SVG=`<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" 
 <path fill="#2a2458" d="M262 148V92l8-20 8 20v18h10V74l11-30 11 30v36h10V96l8-18 8 18v52Z"/>
 <path fill="#1d3550" d="M0 160Q90 125 190 158T400 150V200H0Z"/>
 <path fill="none" stroke="#bfe8ff" stroke-width="5" opacity=".6" d="M185 200Q150 178 210 170T295 148"/></svg>`;
+// 解放判定：最初のステージは常に選べる。以降は1つ前をクリアすると解放
+const isUnlocked=(i,done)=>i===0||!!done[QUEST_CHAPTER.quests[i-1].id];
+const clearedQuests=()=>(load()||{}).cleared||{};
+function selectQuest(i){
+  if(!isUnlocked(i,clearedQuests())){toast(`Quest ${QUEST_CHAPTER.quests[i-1].id} をクリアすると解放されます`);return}
+  questSel=i;renderQuest();
+}
 function renderQuest(){
-  const C=QUEST_CHAPTER,el=$('#quest'),q=C.quests[questSel];
+  const C=QUEST_CHAPTER,el=$('#quest'),done=clearedQuests();
+  if(!isUnlocked(questSel,done))questSel=0;
+  const q=C.quests[questSel];
   const slots=(a,n,m)=>Array.from({length:n},(_,i)=>`<span class="qslot" data-img="${a[i]||''}"><span>${m}</span></span>`).join('');
   const path='M'+C.quests.map(p=>`${p.x} ${p.y+17}`).join(' L');
   el.innerHTML=`<div class="qbg" data-img="${C.background}"></div><div class="qcol">
   <header class="qhead"><small>CHAPTER ${String(C.no).padStart(2,'0')}</small><h2>${C.title}</h2></header>
-  <div class="qhero" data-img="${C.hero}">${HERO_SVG}<button type="button" class="qfield" data-act="field" style="visibility:visible">フィールドを歩く ▶</button></div>
+  <div class="qhero" data-img="${C.hero}">${HERO_SVG}</div>
   <div class="qmap"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" fill="none" stroke="#9fd8ff" stroke-width="3" stroke-dasharray="5 4" opacity=".55" vector-effect="non-scaling-stroke"/></svg>
-  ${C.quests.map((n,i)=>`<button type="button" class="qnode${i===questSel?' sel':''}${n.boss?' boss':''}" data-i="${i}" aria-pressed="${i===questSel}" style="left:${n.x}%;top:${n.y}%">
-    <span class="qicon"><span class="icoimg" data-img="${n.icon}" style="position:absolute;inset:0"><span class="ring"></span><span class="gem"></span></span>${n.tag==='new'?'<span class="qtag">NEW!</span>':n.tag==='clear'?'<span class="qtag clear">CLEAR!<br>★★★</span>':''}</span>
+  ${C.quests.map((n,i)=>`<button type="button" class="qnode${i===questSel?' sel':''}${n.boss?' boss':''}${isUnlocked(i,done)?'':' locked'}" data-i="${i}" aria-disabled="${!isUnlocked(i,done)}" aria-pressed="${i===questSel}" style="left:${n.x}%;top:${n.y}%">
+    <span class="qicon"><span class="icoimg" data-img="${n.icon}" style="position:absolute;inset:0"><span class="ring"></span><span class="gem"></span></span>${done[n.id]||n.tag==='clear'?'<span class="qtag clear">CLEAR!<br>★★★</span>':isUnlocked(i,done)?'<span class="qtag">NEW!</span>':'<span class="qlock" aria-label="未解放">🔒</span>'}</span>
     <b>Quest ${n.id}${n.boss?' <em>BOSS</em>':''}</b></button>`).join('')}
   </div>
   <div class="qpanel">
@@ -1414,17 +1432,35 @@ function openQuest(){
 }
 $('#quest').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||mode!=='quest')return;
-  if(b.dataset.i!==undefined){questSel=+b.dataset.i;renderQuest();return}
-  if(b.dataset.act==='field'){goAdventure();return}
+  if(b.dataset.i!==undefined){selectQuest(+b.dataset.i);return}
+  if(b.dataset.act==='start'){startQuest();return}
   if(b.dataset.nav==='home'){showHome();return}
   if(b.dataset.nav==='quest')return;
   toast('準備中です');
 });
-function goAdventure(){if((mode==='home'||mode==='quest')&&!busy)startGame(!load())}
+// 1-1「星降りの草原」：毎回、草原の入口から始める（覚えた魔法などは引き継ぐ）
+function startQuest(){
+  if(busy)return;
+  if(QUEST_CHAPTER.quests[questSel].id!=='1-1'){toast('準備中です');return}
+  const saved=load();
+  if(saved){S=saved;S.luna=!!S.luna;Object.assign(S,{area:'meadow',x:3,y:7,dir:1,hp:S.mhp,mp:S.mmp});delete S.gone.m_ph}
+  fadeA=0;startGame(!saved);
+}
+function showClear(){
+  mode='clear';held=[];tapT=null;player.mv=null;
+  (S.cleared=S.cleared||{})['1-1']=true;
+  Object.assign(S,{x:3,y:7,dir:1});save();
+  syncFieldBgm();sfx('win');$('#hud').hidden=true;$('#toast').hidden=true;$('#qclear').hidden=false;
+}
+function backToQuest(){
+  if(mode!=='clear')return;
+  $('#qclear').hidden=true;mode='home';openQuest();
+}
+$('#qback').onclick=backToQuest;
 $('#htap').onclick=tapSasa;
 $('#hgo').onclick=openQuest;
 $('#htitle').onclick=()=>{if(!busy)showTitle()};
-$('#hnew').onclick=()=>{if(!busy){$('#how').hidden=true;startGame(true)}};
+$('#hnew').onclick=()=>{if(!busy){$('#how').hidden=true;questSel=0;fadeA=0;startGame(true)}};
 $('#btnHome').onclick=()=>{if(mode==='map'&&!busy){save();showHome()}};
 showTitle();
 // ---- battle ----

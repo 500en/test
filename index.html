@@ -360,6 +360,65 @@ body{
 .ctabs button{flex:1;font:inherit;padding:.4em .2em;border:0;border-radius:4px;background:var(--panel);color:var(--dim);cursor:pointer;white-space:nowrap;touch-action:manipulation}
 .ctabs button.on{background:var(--panel2);color:var(--pink)}
 #how .cpane{align-items:center;justify-content:center;text-align:center;gap:1em}
+
+/* ===== クエスト選択画面 ===== */
+#quest{position:absolute;inset:0;z-index:5;overflow:hidden;container-type:size;background:#0d0f2b;font-family:var(--ui);font-weight:700;line-height:1.35}
+/* 画像が読み込めたときだけ .img が付き、仮の絵（中の文字や図形）を隠します */
+#quest .img{background-image:var(--img)!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;background-color:transparent!important}
+#quest .img>*{visibility:hidden}
+#quest .qbg,#quest .qhero{background-size:cover!important}
+.qbg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#2b2f6e,#14173f 55%,#0b0d22)}
+.qcol{position:relative;height:100%;margin:0 auto;max-width:max(62cqh,min(100cqw,70cqh));display:flex;flex-direction:column;font-size:clamp(9px,min(3.5cqw,1.8cqh),22px)}
+#quest button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#quest button:active{filter:brightness(1.2)}
+#quest button:focus-visible{outline:2px solid #ffd36e;outline-offset:2px}
+.qhead{text-align:center;padding:.45em .5em .5em;border-bottom:2px solid #c9a96a;background:linear-gradient(#171a45,#262257)}
+.qhead small{display:block;color:#f3dca0;letter-spacing:.16em;font-size:.95em}
+.qhead h2{margin:0;font-size:1.45em;color:#fff0cc;letter-spacing:.04em;text-shadow:0 0 .5em #b88a3a}
+.qhero{flex:1 1 0;min-height:0;position:relative;overflow:hidden;background:linear-gradient(#17194a,#46368a 62%,#8a63a8 80%,#1c3550)}
+#quest .qhero.img{background-size:cover!important}
+.qhero>svg{position:absolute;left:0;bottom:0;width:100%;height:100%}
+.qfield{position:absolute;right:.6em;top:.6em;padding:.25em .9em;border-radius:99px;border:2px solid #e6d4ff;background:rgba(24,18,70,.82);font-size:.85em!important;color:#fff!important}
+.qmap{flex:0 0 16.5em;position:relative}
+.qmap>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#quest button.qnode{position:absolute;transform:translate(-50%,0);width:7.6em;display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;color:#fff;text-shadow:0 0 .3em #000,0 .1em .2em #000}
+.qicon{position:relative;width:5.4em;height:5.4em;display:block}
+.qicon .gem{position:absolute;left:30%;top:4%;width:40%;height:68%;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(135deg,#eafcff,#8fc8ff 45%,#7a5fd0)}
+.qicon .ring{position:absolute;left:6%;right:6%;bottom:4%;height:34%;border-radius:50%;border:2px solid #bfa8ff;background:radial-gradient(#8a6ad8aa,#2b2466cc)}
+.qicon .gem{z-index:1}
+.qnode.boss .gem{background:linear-gradient(135deg,#ffc0d8,#d0406a 45%,#4a1030)}
+.qnode.boss .ring{border-color:#ff6a7a;background:radial-gradient(#a02848aa,#3a0c20cc)}
+.qnode.sel .qicon{filter:drop-shadow(0 0 .6em #ffd36e) drop-shadow(0 0 .2em #fff);animation:qbob 1.6s ease-in-out infinite}
+@keyframes qbob{50%{transform:translateY(-.3em)}}
+.qtag{position:absolute;right:-.2em;top:-.3em;z-index:2;font-size:.85em;color:#ffb45a;text-shadow:0 0 .2em #5a1500,0 .1em 0 #5a1500}
+.qtag.clear{top:auto;bottom:-.1em;color:#ffe27a;text-align:center;line-height:1.1}
+.qnode b{font-size:.86em;white-space:nowrap}
+.qnode b em{font-style:normal;color:#ff6a6a}
+.qnode>i{font-style:normal;font-size:.72em;background:rgba(10,10,36,.85);border-radius:99px;padding:0 .8em;white-space:nowrap}
+.qpanel{margin:0 .5em .4em;padding:.55em .7em .6em;border:2px solid #c9a96a;border-radius:.8em;background:rgba(30,22,66,.94);box-shadow:0 0 0 2px #4a2f80,0 0 1em #8a5fd066;display:flex;flex-direction:column;gap:.4em}
+.qpanel h3{margin:0;text-align:center;font-size:1.2em;color:#ffe9b0}
+.qdesc{margin:0;text-align:center;font-size:.82em;border-top:1px solid #c9a96a66;padding-top:.3em}
+.qinfo{display:grid;grid-template-columns:2fr 3fr;gap:.6em}
+.qinfo h4,.qmission h4{margin:0 0 .2em;font-size:.8em;color:#f3dca0}
+.qslots{display:flex;gap:.3em}
+.qslot{width:2.7em;height:2.7em;flex:none;display:flex;align-items:center;justify-content:center;border:2px solid #b9a0e8;border-radius:.4em;background:#2b2560;color:#b9a0e8}
+.qslots.enemy .qslot{border-radius:50%;border-color:#c9a96a}
+.qlow{display:grid;grid-template-columns:4.6em 1fr 6.6em;gap:.5em;align-items:center}
+#quest .qparty{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:.15em;font-size:.72em!important;color:#ffe9b0!important;white-space:nowrap}
+.qparty span{width:3.6em;height:3.6em;display:flex;align-items:center;justify-content:center}
+.qparty span b{width:80%;height:88%;background:linear-gradient(#f3dca0,#8a6a30);clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%)}
+.qmission{background:rgba(8,8,28,.6);border-radius:.5em;padding:.35em .6em}
+.qmission div{font-size:.76em}
+.qmission div::before{content:'★ ';color:#ffd36e}
+#quest .qstart{width:6.6em;height:6.6em;border-radius:50%;border:3px double #ffe9b0;background:radial-gradient(circle at 50% 40%,#9ae0f0,#2f6fa8 55%,#1b2a66);box-shadow:0 0 1em #6fc8ffaa;color:#fff;text-shadow:0 0 .3em #002;padding:0}
+#quest .qstart.img{border:0;box-shadow:none;border-radius:0}
+.qstart span{display:block;font-size:.95em;white-space:nowrap}.qstart small{display:block;font-size:.6em;letter-spacing:.08em}
+.qnav{display:grid;grid-template-columns:repeat(6,1fr);border-top:2px solid #c9a96a;background:#15163c}
+#quest .qnav button{background:none;border:0;padding:.3em 0 .35em;display:flex;flex-direction:column;align-items:center;font-size:.7em;color:#f3e6c0;white-space:nowrap}
+#quest .qnav button.on{background:linear-gradient(transparent,#3f7fc0aa);color:#fff}
+.qnav span{width:2.6em;height:2.6em;display:flex;align-items:center;justify-content:center}
+.qnav span b{font-size:1.7em;font-weight:400;line-height:1}
+@media (prefers-reduced-motion:reduce){.qnode.sel .qicon{animation:none}}
 </style>
 <div id="startupSplash" aria-label="Vlog no sasa project credits">
   <div class="credits">
@@ -389,6 +448,7 @@ body{
 </button>
 <div class="hbubble" id="hbubble" hidden></div>
 </div></div>
+<div id="quest" hidden></div>
 <div id="how" hidden role="dialog" aria-modal="true" aria-label="メニュー"><div class="ctabs"><button type="button" data-tab="how">あそびかた</button><button type="button" data-tab="title">タイトルへ</button><button type="button" data-tab="new" id="tabNew">はじめから</button></div><div class="hb" data-pane="how"><div><h4>▶ 移動と調べる（スマホ・タブレット）</h4><ul><li>地面をタップ：その場所まで歩きます。指を置いたままにすると追いかけます</li><li>人や物をタップ：近づいて、話したり調べたりします</li><li>敵をタップ：近づいて戦闘が始まります</li><li>会話中は画面をタップで次へ。選択肢はタップで決定</li></ul></div><div><h4>▶ メニュー</h4><ul><li>右上の「メニュー」で、魔法・思い出・旅の記録を見られます</li><li>「魔法」タブで「お菓子の魔法」を覚えていれば、タップして回復できます</li><li>右上の「♪」で音のON/OFF</li></ul></div><div><h4>▶ 戦闘</h4><ul><li>コマンドをタップして選びます（魔法・杖・対話・逃げる）</li><li>「記憶の魔法」で相手を知ると、「対話」で戦わずに解決できることがあります</li></ul></div><div><h4>▶ パソコン</h4><ul><li>移動：<kbd>↑↓←→</kbd> / <kbd>WASD</kbd>　クリックはタップと同じ</li><li>調べる・決定：<kbd>Z</kbd> / <kbd>Enter</kbd> / <kbd>Space</kbd></li><li>メニュー・戻る：<kbd>X</kbd> / <kbd>M</kbd> / <kbd>Esc</kbd></li></ul></div><p style="font-size:.9em">旅の記録は自動で保存されます。スタート後の「ストーリーへ進む」で再開できます。</p></div><div class="hb cpane" data-pane="title" hidden><p>タイトル画面に戻ります。旅の記録は残ります。</p><button type="button" class="big" id="htitle">タイトルへ戻る</button></div><div class="hb cpane" data-pane="new" hidden><p>はじめから旅に出ると、<br>今の記録は上書きされます。</p><button type="button" class="big" id="hnew">はじめから旅に出る</button></div><button type="button" class="big" id="howx">とじる</button></div>
 <div id="battle" hidden><div id="binfo" class="box"></div><div id="einfo" class="box"></div><div id="bcmd" class="box" hidden></div><div id="blog" class="box"></div></div>
 <div id="dlg" class="box" hidden><div id="dname"></div><div id="dtext"></div><div id="dnext">▼</div></div>
@@ -907,7 +967,14 @@ let mode='title',busy=0,held=[],last=0,tapT=null,ptrDown=false;const waiters=[];
 const nextKey=()=>new Promise(r=>waiters.push(r));
 function press(k){
   if(waiters.length){waiters.shift()(k);return}
-  if(mode==='home'&&!busy&&k==='ok'){goAdventure();return}
+  if(mode==='home'&&!busy&&k==='ok'){openQuest();return}
+  if(mode==='quest'){
+    const n=QUEST_CHAPTER.quests.length;
+    if(k==='left'||k==='right'){questSel=(questSel+(k==='left'?n-1:1))%n;renderQuest()}
+    else if(k==='ok')toast('準備中です');
+    else if(k==='back')showHome();
+    return;
+  }
   if(mode!=='map'||busy)return;
   if(k==='ok')run(interact);else if(k==='back'||k==='menu')run(openMenu);
 }
@@ -1109,7 +1176,7 @@ const btnMenu=$('#btnMenu');
 btnMenu.onclick=()=>{if(mode==='map'&&!busy)press('back')};
 setInterval(()=>{const play=mode==='map'&&!busy;btnMenu.hidden=!play;$('#btnCfg').hidden=!(mode==='home'&&!busy);$('#btnHome').hidden=!play;sndB.hidden=!(play||mode==='title'||(mode==='home'&&!busy))},100);
 function loop(t){
-  requestAnimationFrame(loop);if(!S||mode==='title'||mode==='home'||!A)return;
+  requestAnimationFrame(loop);if(!S||mode==='title'||mode==='home'||mode==='quest'||!A)return;
   const dt=Math.min(50,t-last);last=t;
   if(player.mv){const m=player.mv;m.t+=dt/130;if(m.t>=1)player.mv=null}
   else if(!busy&&mode==='map'){if(held.length){tapT=null;tryMove(held[held.length-1])}else if(tapT)autoStep()}
@@ -1189,17 +1256,17 @@ const STORY={
   ruins:{chapter:'最終章',img:'story_ruins.webp'}
 };
 function refreshStory(){
-  const st=STORY[S.area];
+  const st=STORY.meadow;
   $('#sbg').style.backgroundImage=`url("${st.img}"),url("${STORY_DEFAULT_IMG}"),linear-gradient(#6f97b8,#a9c3c9 45%,#f4efe2 75%)`;
-  $('#sch').textContent=st.chapter;
-  $('#sname').textContent=AREAS[S.area].name;
-  $('#sgo').textContent=load()?'ストーリーへ進む':'ストーリーを始める';
+  $('#sch').textContent=`第${QUEST_CHAPTER.no}章`;
+  $('#sname').textContent=QUEST_CHAPTER.title;
+  $('#sgo').textContent='クエストを選ぶ';
 }
 let homeTimers=[],blinkT=0,talkT=0,hideT=0,lineNo=0;
 ['home_bg.webp','home_sasa.webp'].forEach(u=>{new Image().src=u});
 const frame=i=>{$('#hsprite').style.backgroundPosition=`${i*100/3}% 0`};
 const later=(fn,ms)=>{const t=setTimeout(fn,ms);homeTimers.push(t);return t};
-function closeHome(){homeTimers.forEach(clearTimeout);homeTimers=[];$('#home').hidden=true}
+function closeHome(){homeTimers.forEach(clearTimeout);homeTimers=[];$('#home').hidden=true;$('#quest').hidden=true}
 // まばたき：0=通常 1=半目 2=閉じ目 3=おしゃべり
 function blink(){
   blinkT=later(()=>{
@@ -1243,9 +1310,88 @@ function showHome(){
   syncFieldBgm();refreshHome();frame(0);$('#hbubble').hidden=true;
   later(()=>speak(saved?'おかえり。続きを歩こうか。':'はじめまして。わたしは、さーさ。'),500);
 }
-function goAdventure(){if(mode==='home'&&!busy)startGame(!load())}
+// ---- quest select ----
+// ★画像の差し替え：下のファイル名で quest フォルダ（index.html と同じ場所に作る）へ画像を置くだけです。
+//   ファイルが無いあいだは仮の絵が表示されます。ファイル名や章の文字もここで変更できます。
+const QUEST_CHAPTER={
+  no:1,
+  title:'星降りの草原',
+  background:'quest/ch1_bg.webp',     // 画面全体の背景
+  hero:'quest/ch1_hero.webp',         // 上の大きな風景（横長）
+  startButton:'quest/btn_start.webp', // クエスト挑戦ボタン（透過・正方形）
+  partyIcon:'quest/btn_party.webp',   // パーティ編成（透過・正方形）
+  // x,y：地図内の位置（%） / tag：'new'・'clear'・'' / boss：true でボス表示
+  quests:[
+    {id:'1-1',name:'クエスト名未定',desc:'クエストは準備中です。',icon:'quest/node_1-1.webp',x:13,y:29,tag:'new',enemies:[],rewards:[]},
+    {id:'1-2',name:'クエスト名未定',desc:'クエストは準備中です。',icon:'quest/node_1-2.webp',x:31,y:44,tag:'',enemies:[],rewards:[]},
+    {id:'1-3',name:'クエスト名未定',desc:'クエストは準備中です。',icon:'quest/node_1-3.webp',x:50,y:6,tag:'',enemies:[],rewards:[]},
+    {id:'1-4',name:'クエスト名未定',desc:'クエストは準備中です。',icon:'quest/node_1-4.webp',x:69,y:31,tag:'',enemies:[],rewards:[]},
+    {id:'1-5',name:'クエスト名未定',desc:'クエストは準備中です。',icon:'quest/node_1-5.webp',x:86,y:44,tag:'',boss:true,enemies:[],rewards:[]}
+  ],
+  nav:[
+    {key:'home',label:'ホーム',mark:'⌂',icon:'quest/nav_home.webp'},
+    {key:'quest',label:'クエスト',mark:'✦',icon:'quest/nav_quest.webp'},
+    {key:'chara',label:'キャラ・編成',mark:'♙',icon:'quest/nav_chara.webp'},
+    {key:'grow',label:'育成',mark:'⚗',icon:'quest/nav_grow.webp'},
+    {key:'summon',label:'召喚',mark:'✡',icon:'quest/nav_summon.webp'},
+    {key:'shop',label:'ショップ',mark:'⚖',icon:'quest/nav_shop.webp'}
+  ]
+};
+let questSel=0;
+// 画像があれば差し込む（data-img を持つ要素が対象）
+const imgCache={};
+function applyImages(root){
+  root.querySelectorAll('[data-img]').forEach(el=>{
+    const u=el.dataset.img;if(!u)return;
+    const set=()=>{el.style.setProperty('--img',`url("${new URL(u,location.href).href}")`);el.classList.add('img')};
+    if(imgCache[u]===true)return set();
+    if(imgCache[u]===false)return;
+    const im=new Image();im.onload=()=>{imgCache[u]=true;set()};im.onerror=()=>{imgCache[u]=false};im.src=u;
+  });
+}
+const HERO_SVG=`<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<g fill="#fff"><circle cx="30" cy="24" r="1.5"/><circle cx="92" cy="52" r="1"/><circle cx="150" cy="18" r="1.8"/><circle cx="230" cy="40" r="1"/><circle cx="300" cy="16" r="1.4"/><circle cx="365" cy="62" r="1.7"/><circle cx="200" cy="72" r="1"/></g>
+<path fill="#3b2f6e" d="M0 150L60 105 110 140 180 100 250 145 320 95 400 140V200H0Z"/>
+<path fill="#2a2458" d="M262 148V92l8-20 8 20v18h10V74l11-30 11 30v36h10V96l8-18 8 18v52Z"/>
+<path fill="#1d3550" d="M0 160Q90 125 190 158T400 150V200H0Z"/>
+<path fill="none" stroke="#bfe8ff" stroke-width="5" opacity=".6" d="M185 200Q150 178 210 170T295 148"/></svg>`;
+function renderQuest(){
+  const C=QUEST_CHAPTER,el=$('#quest'),q=C.quests[questSel];
+  const slots=(a,n,m)=>Array.from({length:n},(_,i)=>`<span class="qslot" data-img="${a[i]||''}"><span>${m}</span></span>`).join('');
+  const path='M'+C.quests.map(p=>`${p.x} ${p.y+17}`).join(' L');
+  el.innerHTML=`<div class="qbg" data-img="${C.background}"></div><div class="qcol">
+  <header class="qhead"><small>CHAPTER ${String(C.no).padStart(2,'0')}</small><h2>${C.title}</h2></header>
+  <div class="qhero" data-img="${C.hero}">${HERO_SVG}<button type="button" class="qfield" data-act="field" style="visibility:visible">フィールドを歩く ▶</button></div>
+  <div class="qmap"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" fill="none" stroke="#9fd8ff" stroke-width="3" stroke-dasharray="5 4" opacity=".55" vector-effect="non-scaling-stroke"/></svg>
+  ${C.quests.map((n,i)=>`<button type="button" class="qnode${i===questSel?' sel':''}${n.boss?' boss':''}" data-i="${i}" aria-pressed="${i===questSel}" style="left:${n.x}%;top:${n.y}%">
+    <span class="qicon"><span class="icoimg" data-img="${n.icon}" style="position:absolute;inset:0"><span class="ring"></span><span class="gem"></span></span>${n.tag==='new'?'<span class="qtag">NEW!</span>':n.tag==='clear'?'<span class="qtag clear">CLEAR!<br>★★★</span>':''}</span>
+    <b>Quest ${n.id}${n.boss?' <em>BOSS</em>':''}</b></button>`).join('')}
+  </div>
+  <div class="qpanel">
+    <h3>Quest ${q.id}${q.boss?' BOSS':''}：${q.name}</h3><p class="qdesc">${q.desc}</p>
+    <div class="qinfo"><div><h4>出現エネミー</h4><div class="qslots enemy">${slots(q.enemies,2,'？')}</div></div><div><h4>主な報酬</h4><div class="qslots">${slots(q.rewards,5,'？')}</div></div></div>
+    <div class="qlow"><button type="button" class="qparty" data-act="party"><span data-img="${C.partyIcon}"><b></b></span>パーティ編成</button>
+    <div class="qmission"><h4>クエストミッション</h4><div>？？？</div><div>？？？</div><div>？？？</div></div>
+    <button type="button" class="qstart" data-act="start" data-img="${C.startButton}" aria-label="クエスト挑戦"><span>クエスト挑戦</span><small>BATTLE START</small></button></div>
+  </div>
+  <nav class="qnav">${C.nav.map(n=>`<button type="button" data-nav="${n.key}" class="${n.key==='quest'?'on':''}"><span data-img="${n.icon}"><b>${n.mark}</b></span>${n.label}</button>`).join('')}</nav></div>`;
+  applyImages(el);
+}
+function openQuest(){
+  if(mode!=='home'||busy)return;
+  closeHome();mode='quest';sfx('magic');renderQuest();$('#quest').hidden=false;
+}
+$('#quest').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||mode!=='quest')return;
+  if(b.dataset.i!==undefined){questSel=+b.dataset.i;renderQuest();return}
+  if(b.dataset.act==='field'){goAdventure();return}
+  if(b.dataset.nav==='home'){showHome();return}
+  if(b.dataset.nav==='quest')return;
+  toast('準備中です');
+});
+function goAdventure(){if((mode==='home'||mode==='quest')&&!busy)startGame(!load())}
 $('#htap').onclick=tapSasa;
-$('#hgo').onclick=goAdventure;
+$('#hgo').onclick=openQuest;
 $('#htitle').onclick=()=>{if(!busy)showTitle()};
 $('#hnew').onclick=()=>{if(!busy){$('#how').hidden=true;startGame(true)}};
 $('#btnHome').onclick=()=>{if(mode==='map'&&!busy){save();showHome()}};

@@ -427,6 +427,7 @@ body{
     <p class="credit">さーさ先生、うるふ</p>
     <p class="credit">webapp developer</p>
     <p class="credit">500en</p>
+    <p class="credit">音声：VOICEVOX:冥鳴ひまり</p>
   </div>
   <button class="skip" id="skipStartup" type="button">スキップ</button>
 </div>
@@ -1285,9 +1286,18 @@ function speak(text){
   };
   step();
 }
+// 現実世界の季節：端末のローカル日付を使う（通信・API不要）。
+// ゲーム内時間を使う既存の season() には影響させない。
+function realWorldSeason(){
+  const month=new Date().getMonth()+1;
+  if(month>=3&&month<=5)return 0; // 春
+  if(month>=6&&month<=8)return 1; // 夏
+  if(month>=9&&month<=11)return 2; // 秋
+  return 3; // 冬（12〜2月）
+}
 function homeLines(){
   const a=['今日も、いい風。','知らない魔法、どこかに落ちてないかな。','ひと休みしたら、また歩こうか。',
-    ['春の風は、お花の匂いがするね。','夏の夜は、星がよく見えるよ。','秋は、お菓子がおいしい季節。','寒いね。あったかいお茶を淹れようか。'][season()]];
+    ['春の風は、お花の匂いがするね。','夏の夜は、星がよく見えるよ。','秋は、お菓子がおいしい季節。','寒いね。あったかいお茶を淹れようか。'][realWorldSeason()]];
   if(hasSp('sweet'))a.push('お菓子、食べる？ 魔法で出せるよ。');
   if(S.gran.length)a.push('……思い出って、ふいに戻ってくるんだね。');
   if(S.luna)a.push('うるふ、また魔法の練習してるかな。');
@@ -1296,7 +1306,23 @@ function homeLines(){
 function tapSasa(){
   if(busy)return;
   stopFace();sfx('magic');
-  later(()=>{const a=homeLines();speak(a[lineNo++%a.length])},450);
+  later(()=>{
+    const a=homeLines();
+    const line=a[lineNo++%a.length];
+    speak(line);
+    // 待機画面の基本・季節セリフ音声（1.wav〜7.wav）
+    const voiceByLine={
+      '今日も、いい風。':'voice/1.wav',
+      '知らない魔法、どこかに落ちてないかな。':'voice/2.wav',
+      'ひと休みしたら、また歩こうか。':'voice/3.wav',
+      '春の風は、お花の匂いがするね。':'voice/4.wav',
+      '夏の夜は、星がよく見えるよ。':'voice/5.wav',
+      '秋は、お菓子がおいしい季節。':'voice/6.wav',
+      '寒いね。あったかいお茶を淹れようか。':'voice/7.wav'
+    };
+    const voice=voiceByLine[line];
+    if(voice)playHomeVoice(voice);
+  },450);
 }
 function refreshHome(){
   const has=!!load();
@@ -1310,9 +1336,9 @@ function showHome(){
   mode='home';held=[];tapT=null;player.mv=null;
   $('#title').hidden=true;$('#battle').hidden=true;$('#hud').hidden=true;$('#home').hidden=false;
   syncFieldBgm();refreshHome();frame(0);$('#hbubble').hidden=true;
-  // 初回／再訪のあいさつに対応する音声を再生（11.wav・12.wav は index.html と同じ場所に配置）
+  // 初回／再訪のあいさつに対応する音声を再生（11.wav・12.wav は voice フォルダ内に配置）
   const greeting=saved?'おかえり。続きを歩こうか。':'はじめまして。わたしは、さーさ。';
-  playHomeVoice(saved?'12.wav':'11.wav');
+  playHomeVoice(saved?'voice/12.wav':'voice/11.wav');
   later(()=>speak(greeting),500);
 }
 // ---- quest select ----

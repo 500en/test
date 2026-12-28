@@ -1411,7 +1411,7 @@ async function ending(){
   const t=$('#title');t.hidden=false;t.classList.remove('ttl');
   t.innerHTML=`<p class="q">さーさの旅は、まだ終わらない。</p><h2>おしまい</h2><p>旅の長さ ${fmtElapsed()}<br>集めた魔法 ${S.spells.length}/7　取り戻した記憶 ${S.gran.length}/5<br>出会った人 ${S.people.length}人　戦い ${S.wins||0}回／対話 ${S.peace||0}回</p><p>「長い長い旅の途中。忘れられない魔法に、もう一度出会う。」</p><button class="big" id="more">旅を続ける</button><button class="big" id="again" style="background:var(--pink)">はじめから</button>`;
   $('#more').onclick=()=>{t.hidden=true;mode='map';S.x=11;S.y=4;fadeA=0;save()};
-  $('#again').onclick=()=>{fadeA=0;showTitle()};
+  $('#again').onclick=()=>{localStorage.removeItem(SK);S=newState();fadeA=0;showTitle()};
 }
 // ---- home ----
 // メインストーリーのカード表示。背景は img の画像ファイルを index.html と同じ場所に置くと反映される。
@@ -1657,7 +1657,7 @@ $('#qback').onclick=backToQuest;
 $('#htap').onclick=tapSasa;
 $('#hgo').onclick=openQuest;
 $('#htitle').onclick=()=>{if(!busy)showTitle()};
-$('#hnew').onclick=()=>{if(!busy){$('#how').hidden=true;questSel=0;fadeA=0;startGame(true)}};
+$('#hnew').onclick=()=>{if(!busy){localStorage.removeItem(SK);S=newState();$('#how').hidden=true;questSel=0;fadeA=0;showTitle()}};
 $('#btnHome').onclick=()=>{if(mode==='map'&&!busy){save();showHome()}};
 showTitle();
 // ---- battle ----

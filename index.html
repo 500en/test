@@ -427,7 +427,13 @@ body{
 #quest{position:absolute;inset:0;z-index:5;overflow:hidden;container-type:size;background:#0d0f2b;font-family:var(--ui);font-weight:700;line-height:1.35}
 /* 画像が読み込めたときだけ .img が付き、仮の絵（中の文字や図形）を隠します */
 #quest .img{background-image:var(--img)!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;background-color:transparent!important}
-#quest .img>*{visibility:hidden}
+/* 実画像が読み込まれたとき、各要素の仮表示だけを隠す */
+#quest .qhero.img>svg,
+#quest .qnode .icoimg.img>*,
+#quest .qparty [data-img].img>*,
+#quest .qstart.img>*,
+#quest .qnav [data-img].img>*,
+#quest .qslot.img>*{visibility:hidden}
 #quest .qbg,#quest .qhero{background-size:cover!important}
 .qbg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#2b2f6e,#14173f 55%,#0b0d22)}
 .qcol{position:relative;height:100%;margin:0 auto;max-width:max(62cqh,min(100cqw,70cqh));display:flex;flex-direction:column;font-size:clamp(9px,min(3.5cqw,1.8cqh),22px)}
@@ -439,17 +445,21 @@ body{
 .qhead h2{margin:0;font-size:1.45em;color:#fff0cc;letter-spacing:.04em;text-shadow:0 0 .5em #b88a3a}
 .qhero{flex:1 1 0;min-height:0;position:relative;overflow:hidden;background:linear-gradient(#17194a,#46368a 62%,#8a63a8 80%,#1c3550)}
 #quest .qhero.img{background-size:cover!important}
-.qhero>svg{position:absolute;left:0;bottom:0;width:100%;height:100%}
-.qhero .qstory-text{
-  position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);
-  width:min(88%,34em);padding:.9em 1.05em;
-  color:#fff8e8;text-align:center;font-size:clamp(11px,2.45cqw,18px);
-  line-height:1.9;letter-spacing:.035em;font-weight:700;
+/* 背景画像読み込み後もストーリー文章は隠さない */
+#quest .qhero>.qstory-text,
+#quest .qhero.img>.qstory-text{
+  position:absolute!important;z-index:3!important;left:50%;top:50%;
+  transform:translate(-50%,-50%);width:min(88%,34em);
+  padding:.9em 1.05em;color:#fff8e8;text-align:center;
+  font-size:clamp(11px,2.45cqw,18px);line-height:1.9;
+  letter-spacing:.035em;font-weight:700;
   text-shadow:0 2px 4px rgba(10,12,38,.95),0 0 10px rgba(10,12,38,.85);
-  background:rgba(13,16,42,.58);border:1px solid rgba(255,226,164,.72);
+  background:rgba(13,16,42,.72);border:1px solid rgba(255,226,164,.8);
   border-radius:.65em;box-shadow:0 4px 18px rgba(0,0,0,.28);
-  pointer-events:none;
+  visibility:visible!important;pointer-events:none;
 }
+
+.qhero>svg{position:absolute;left:0;bottom:0;width:100%;height:100%}
 .qmap{flex:0 0 16.5em;position:relative}
 .qmap>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #quest button.qnode{position:absolute;transform:translate(-50%,0);width:7.6em;display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;color:#fff;text-shadow:0 0 .3em #000,0 .1em .2em #000}

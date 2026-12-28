@@ -670,11 +670,10 @@ async function cast(id,failMsg){
   S.mp-=c;toast(`${SPELLS[id].n}を使った`);await wait(500);return true;
 }
 async function restAt(){
-  const r=await ch(['ひと休みする','夜明けまで待つ（半年が過ぎる）','やめる']);
-  if(r===0){S.hp=S.mhp;S.mp=S.mmp;toast('体力と魔力が回復した');save()}
-  else if(r===1){S.hp=S.mhp;S.mp=S.mmp;passTime(6);await fade();toast(`夜が明けた。${dateStr()}`);save()}
+  const r=await ch(['夜明けまで待つ（半年が過ぎる）','やめる']);
+  if(r===0){S.hp=S.mhp;S.mp=S.mmp;passTime(6);await fade();toast(`夜が明けた。${dateStr()}`);save()}
 }
-const lampUse=async()=>{await say('','星の灯がやさしく揺れている。ここで休むことができる。');await restAt()};
+const lampUse=async()=>{await say('','星の灯がやさしく揺れている。ここで夜明けまで待つことができる。');await restAt()};
 const P={
  sasa:{hair:'#f27fbd',skin:'#ffe2d2',robe:'#ffd76c',hat:'#f27fbd',long:1,hero:1},
  luna:{hair:'#e8a05a',skin:'#ffe0d0',robe:'#e9dfc2',trim:'#6fcf97'},
@@ -690,7 +689,7 @@ const P={
 };
 const AREAS={
 meadow:{name:'星降りの草原',seed:11,dens:.05,g:['#3f8f5a','#46995f'],deco:'tree',
- blocks:[[10,13,3,2,'tree']],
+ blocks:[[10,13,3,2,'tree'],[19,0,1,7,'tree'],[19,8,1,7,'tree']],
  exits:[{x:21,y:7,to:'village',tx:1,ty:7}],
  npcs:[],
  objs:[
@@ -698,12 +697,11 @@ meadow:{name:'星降りの草原',seed:11,dens:.05,g:['#3f8f5a','#46995f'],deco:
     if(!hasSp('star')){await say('','草の中に、星の欠片を抱いた古い石が埋まっている。そっと触れると、ふわりと光った。');
       await say('さーさ','この光……星屑の魔法。ずっと、ここで待っていてくれたんだね。');S.flags.starStone=1;await learn('star','星の欠片がほどけ、星屑の魔法が手のひらに宿った。');save()}
     else await say('','石の中の星が、ゆっくり脈打っている。')}},
-  {x:4,y:10,kind:'lamp',use:async()=>{await say('','星の灯がやさしく揺れている。ここで休むことができる。');await restAt()}},
   {x:9,y:9,kind:'sign',use:async()=>{await say('立て札','→ 忘れられた村')}}
  ],
  foes:[
-  // 東の出口への正面ルートを一体でふさぐ。
-  {id:'m_eater',x:19,y:7,type:'eater',mul:.65}
+  // 東の出口へ続く唯一の通路を、記憶を奪う幻影がふさぐ。
+  {id:'meadow_phantom',x:19,y:7,type:'phantom',mul:.65}
  ]},
 village:{name:'忘れられた村',seed:22,dens:.04,g:['#6b8f52','#729858'],deco:'bush',path:1,
  blocks:[[2,2,4,3,'house'],[14,2,4,3,'house'],[15,10,4,3,'house']],
@@ -1575,6 +1573,13 @@ async function startQuest(){
       save();toast('Quest 1-5 CLEAR!');
     }
     return;
+  }
+  // 1-1：幻影は初回入場時のみ出現。2回目以降は撃破済み扱いで再出現させない。
+  // 初回入場フラグはセーブに保存し、再入場・再起動後も状態を維持する。
+  if(S.flags.meadowPhantomEntered){
+    S.gone.meadow_phantom=1;
+  }else{
+    S.flags.meadowPhantomEntered=1;
   }
   // 1-1へ入るたび、開始位置とエリアだけを戻す。取得・攻略フラグは保持。
   Object.assign(S,{area:'meadow',x:3,y:7,dir:1,hp:S.mhp||70,mp:S.mmp||35});

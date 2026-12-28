@@ -689,7 +689,7 @@ const P={
 };
 const AREAS={
 meadow:{name:'星降りの草原',seed:11,dens:.05,g:['#3f8f5a','#46995f'],deco:'tree',
- blocks:[[10,13,3,2,'tree'],[19,0,1,7,'tree'],[19,8,1,7,'tree']],
+ blocks:[[10,13,3,2,'tree']],
  exits:[{x:21,y:7,to:'village',tx:1,ty:7}],
  npcs:[],
  objs:[
@@ -700,8 +700,8 @@ meadow:{name:'星降りの草原',seed:11,dens:.05,g:['#3f8f5a','#46995f'],deco:
   {x:9,y:9,kind:'sign',use:async()=>{await say('立て札','→ 忘れられた村')}}
  ],
  foes:[
-  // 東の出口へ続く唯一の通路を、記憶を奪う幻影がふさぐ。
-  {id:'meadow_phantom',x:19,y:7,type:'phantom',mul:.65}
+  // 記憶を奪う幻影を元の姿のまま、右へ1マス移動。
+  {id:'meadow_phantom',x:20,y:7,type:'phantom',mul:.65}
  ]},
 village:{name:'忘れられた村',seed:22,dens:.04,g:['#6b8f52','#729858'],deco:'bush',path:1,
  blocks:[[2,2,4,3,'house'],[14,2,4,3,'house'],[15,10,4,3,'house']],
@@ -971,9 +971,13 @@ function foeSpr(c,x,y,col,t){
   R(c,x+3,y+7+b,10,7,col);R(c,x+5,y+5+b,6,3,col);R(c,x+4,y+13+b,2,1,col);R(c,x+10,y+13+b,2,1,col);
   R(c,x+5,y+8+b,2,2,'#fff');R(c,x+9,y+8+b,2,2,'#fff');R(c,x+6,y+9+b,1,1,'#c00');R(c,x+10,y+9+b,1,1,'#c00');
 }
+// 星降りの草原の通路をふさぐ幻影専用グラフィック（戦闘用画像・敵データは変更しない）
+const meadowPhantomFieldImg=new Image();
+meadowPhantomFieldImg.src='enemies/phantomleft.webp';
 // フィールドの敵：enemies の画像があれば表示、無ければドット絵
 function fieldFoe(c,f,t){
-  const im=enemyImg(f.type),x=f.x*T,y=f.y*T;
+  const im=(f.id==='meadow_phantom'&&meadowPhantomFieldImg.complete&&meadowPhantomFieldImg.naturalWidth)
+    ?meadowPhantomFieldImg:enemyImg(f.type),x=f.x*T,y=f.y*T;
   if(!im){foeSpr(c,x,y,FOES[f.type].col,t);return}
   const b=Math.round(Math.sin(t/260));
   R(c,x+3,y+14,10,2,'rgba(0,0,0,.25)');

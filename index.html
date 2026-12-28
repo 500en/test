@@ -595,6 +595,10 @@ const FOES={
   intro:'巨人が寝ぼけまなこで、ゆっくり体を起こした。',
   story:'戦いに疲れて眠った巨人。夢の中ではまだ、仲間と一緒に山を守っている。',
   peace:'「もう戦わなくていいよ」。さーさの声に、巨人は小さく頷いてまた眠りについた。',hint:'動きは遅い。時の魔法が効く。'},
+ nightwarden:{n:'星喰いの番人',hp:112,atk:12,weak:['star','nature'],res:['light'],col:'#27345f',
+  intro:'星降りの草原の奥で、巨大な鎧の番人が立ちはだかった。胸の奥には、夜空の魔法を封じた星が輝いている。',
+  story:'夜空の魔法を守るため、星の欠片から生まれた古い番人。星の光を試し、魔法を受け継ぐ者を待ち続けている。',
+  peace:'番人は静かに剣を下ろした。胸の星がほどけ、夜空へ帰っていく。',hint:'星の力に反応する。星屑の魔法で立ち向かおう。'},
  phantom:{n:'人間の記憶を奪う幻影',hp:46,atk:7,weak:['light'],res:[],col:'#b9b3e6',drain:1,
   intro:'白い影が、さーさの記憶に手を伸ばしてきた。',
   story:'誰にも思い出してもらえなかった人々の想いが集まった影。ただ、誰かに覚えていてほしいだけ。',
@@ -618,7 +622,7 @@ const fmtElapsed=()=>{const y=yrs(),m=S.months%12;return y?`${y}年${m}か月`:`
 // state
 let S=null;
 const newState=()=>({area:'meadow',x:3,y:7,dir:2,hp:70,mp:35,mhp:70,mmp:35,lv:1,months:0,
- spells:['star','sweet'],flags:{},mem:[],people:[],places:['星降りの草原'],gran:[],gone:{},steps:0,luna:false,ver:1});
+ spells:['sweet'],flags:{},mem:[],people:[],places:['星降りの草原'],gran:[],gone:{},steps:0,luna:false,ver:1});
 const FRAGS=[
  ['村のパン屋','「腹が減っては魔王は倒せんぞ」はらぺこは村のパン屋で、焼きたてのパンを半分に割って、さーさに渡してくれた。'],
  ['図書館の夜','古い本の上ではらぺこが眠っていた。「覚えてるのと、知ってるのは違うよ」とさーさが笑うと、寝言で彼は「うるさい」と返した。'],
@@ -691,8 +695,8 @@ meadow:{name:'星降りの草原',seed:11,dens:.05,g:['#3f8f5a','#46995f'],deco:
  npcs:[],
  objs:[
   {x:6,y:4,kind:'stone',use:async()=>{
-    if(!hasSp('night')){await say('','草の中に、星の欠片を抱いた古い石が埋まっている。そっと触れると、ふわりと光った。');
-      await say('さーさ','……そうだ。暗い夜道が怖かった頃、この魔法に助けられたんだっけ。');await learn('night','星明かりが、手のひらに集まっていく。')}
+    if(!hasSp('star')){await say('','草の中に、星の欠片を抱いた古い石が埋まっている。そっと触れると、ふわりと光った。');
+      await say('さーさ','この光……星屑の魔法。ずっと、ここで待っていてくれたんだね。');S.flags.starStone=1;await learn('star','星の欠片がほどけ、星屑の魔法が手のひらに宿った。');save()}
     else await say('','石の中の星が、ゆっくり脈打っている。')}},
   {x:4,y:10,kind:'lamp',use:async()=>{await say('','星の灯がやさしく揺れている。ここで休むことができる。');await restAt()}},
   {x:9,y:9,kind:'sign',use:async()=>{await say('立て札','→ 忘れられた村')}}
@@ -1221,6 +1225,8 @@ async function interact(tg){
   const f=findNear(foeVis());if(f)await encounter(f);
 }
 async function encounter(f){
+  // ダンジョンの敵との戦闘には、攻撃魔法「星屑の魔法」が必要。
+  if(!['meadow','village'].includes(A.id)&&!hasSp('star')){await say('さーさ','戦う魔法がない…');return}
   await say('',FOES[f.type].intro);
   if(f.type==='guard'&&F('pass')){
     const q=await ch(['合言葉を告げる','身構える']);
@@ -1436,6 +1442,8 @@ function refreshHome(){
 }
 function showHome(){
   $('#how').hidden=true;closeHome();const saved=load();S=saved||newState();S.luna=!!S.luna;
+  S.spells=Array.isArray(S.spells)?S.spells:[];S.flags=S.flags&&typeof S.flags==='object'?S.flags:{};
+  if(!S.flags.starStone){S.spells=S.spells.filter(id=>id!=='star');save()}
   // 待機画面はフェードインさせず、背後のフィールド画面が見えない状態で即時表示する。
   $('#home').style.opacity='1';
   mode='home';held=[];tapT=null;player.mv=null;
@@ -1462,7 +1470,7 @@ const QUEST_CHAPTER={
     {id:'1-2',name:'クエスト名未定',desc:'クエストは準備中です。',icon:'quest/node_1-234.webp',x:31,y:44,tag:'',enemies:[],rewards:[]},
     {id:'1-3',name:'クエスト名未定',desc:'クエストは準備中です。',icon:'quest/node_1-234.webp',x:50,y:6,tag:'',enemies:[],rewards:[]},
     {id:'1-4',name:'クエスト名未定',desc:'クエストは準備中です。',icon:'quest/node_1-234.webp',x:69,y:31,tag:'',enemies:[],rewards:[]},
-    {id:'1-5',name:'クエスト名未定',desc:'クエストは準備中です。',icon:'quest/node_1-5.webp',x:86,y:44,tag:'',boss:true,enemies:[],rewards:[]}
+    {id:'1-5',name:'星喰いの番人',desc:'ダンジョン探索なし。開始するとすぐにボス「星喰いの番人」との戦闘が始まる。',icon:'quest/node_1-5.webp',x:86,y:44,tag:'',boss:true,enemies:[],rewards:[]}
   ],
   nav:[
     {key:'home',label:'ホーム',mark:'⌂',icon:'quest/nav_home.webp'},
@@ -1492,7 +1500,7 @@ const HERO_SVG=`<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" 
 <path fill="#1d3550" d="M0 160Q90 125 190 158T400 150V200H0Z"/>
 <path fill="none" stroke="#bfe8ff" stroke-width="5" opacity=".6" d="M185 200Q150 178 210 170T295 148"/></svg>`;
 // 解放判定：最初のステージは常に選べる。以降は1つ前をクリアすると解放
-const isUnlocked=(i,done)=>i===0||!!done[QUEST_CHAPTER.quests[i-1].id];
+const isUnlocked=(i,done)=>i===0||(i===4?!!done['1-1']:!!done[QUEST_CHAPTER.quests[i-1].id]);
 const clearedQuests=()=>(load()||{}).cleared||{};
 function selectQuest(i){
   if(!isUnlocked(i,clearedQuests())){toast(`Quest ${QUEST_CHAPTER.quests[i-1].id} をクリアすると解放されます`);return}
@@ -1536,9 +1544,10 @@ $('#quest').addEventListener('click',e=>{
 });
 // 1-1「星降りの草原」：入場ごとに入口・導入会話へ戻す。
 // セーブデータの取得状況は保持し、取得済みの魔法・記憶・敵撃破状態を初期化しない。
-function startQuest(){
+async function startQuest(){
   if(busy)return;
-  if(QUEST_CHAPTER.quests[questSel].id!=='1-1'){toast('準備中です');return}
+  const questId=QUEST_CHAPTER.quests[questSel].id;
+  if(!['1-1','1-5'].includes(questId)){toast('準備中です');return}
   const saved=load();
   S=saved||newState();
   // 古いセーブデータにも対応し、所持状況の配列・フラグを安全に補完する。
@@ -1549,10 +1558,24 @@ function startQuest(){
   S.people=Array.isArray(S.people)?S.people:[];
   S.places=Array.isArray(S.places)?S.places:['星降りの草原'];
   S.luna=!!S.luna;
-  // 入場時に戻すのは1-1の開始位置とエリアのみ。取得・攻略フラグには触れない。
+  // 旧セーブで初期所持扱いだった星屑の魔法は、新しい取得条件に合わせて未取得へ戻す。
+  if(!S.flags.starStone)S.spells=S.spells.filter(id=>id!=='star');
+  // 1-5は探索マップを経由せず、クエスト開始直後にボス戦へ。
+  if(questId==='1-5'){
+    Object.assign(S,{area:'meadow',x:3,y:7,dir:1,hp:S.mhp||70,mp:S.mmp||35});
+    save();fadeA=0;await startGame(false,false);
+    if(!hasSp('star')){await say('さーさ','戦う魔法がない…');return}
+    const result=await battle('nightwarden');
+    if(result==='win'){
+      S.cleared=S.cleared||{};S.cleared['1-5']=true;
+      await learn('night','番人の胸に宿っていた星が、夜空へと解き放たれた。夜空の魔法がさーさに受け継がれた。');
+      save();toast('Quest 1-5 CLEAR!');
+    }
+    return;
+  }
+  // 1-1へ入るたび、開始位置とエリアだけを戻す。取得・攻略フラグは保持。
   Object.assign(S,{area:'meadow',x:3,y:7,dir:1,hp:S.mhp||70,mp:S.mmp||35});
-  save();
-  fadeA=0;startGame(false,true);
+  save();fadeA=0;await startGame(false,true);
 }
 function showClear(){
   mode='clear';held=[];tapT=null;player.mv=null;

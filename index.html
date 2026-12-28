@@ -14,7 +14,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Vlogのさーさ プロトタイプ版">
 <meta name="twitter:description" content="星の魔法使いさーさが不思議な世界を旅する探索RPG。忘れられた魔法と、終わらない旅。">
-<meta name="twitter:image" content="https://500en.github.io/vlog_sasa/x-card.jpg"><meta name="claude:search" content="星の魔法使いさーさが不思議な世界を旅する探索RPG。魔法を集め、人々と出会い、時間の流れと思い出をたどる、ターン制バトル付きのブラウザゲーム。ドット絵風の幻想的な縦画面で、キーボードとタッチ操作に対応。"><meta name="claude:viewport-fit-sides" content="cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Maru+Gothic:wght@500;700&display=swap"><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<meta name="twitter:image" content="https://500en.github.io/vlog_sasa/x-card.jpg"><meta name="claude:search" content="星の魔法使いさーさが不思議な世界を旅する探索RPG。魔法を集め、人々と出会い、時間の流れと思い出をたどる、ターン制バトル付きのブラウザゲーム。ドット絵風の幻想的な縦画面で、キーボードとタッチ操作に対応。"><meta name="claude:viewport-fit-sides" content="cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Maru+Gothic:wght@500;700&display=swap"><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+#bossReward{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:1.2rem;background:radial-gradient(ellipse at 50% 25%,#413078 0%,#17132f 58%,#090817 100%);color:#fff;text-align:center}
+#bossReward[hidden]{display:none!important}#bossReward .reward-card{width:min(100%,34rem);padding:1.5rem 1.1rem;border:2px solid #e9cb83;border-radius:1.1rem;background:linear-gradient(160deg,#30265c,#17152f);box-shadow:0 0 2rem #a78bfa55}#bossReward .reward-kicker{color:#ffe39b;letter-spacing:.18em;font-size:.8rem}#bossReward h2{margin:.45rem 0;color:#ffe9ad;font-size:1.7rem}#bossReward p{line-height:1.8}#bossReward .reward-spell{margin:1rem auto;padding:1rem;border:1px solid #a8a0ff;border-radius:.8rem;background:#51418b66}#bossReward .reward-spell strong{display:block;color:#c9c2ff;font-size:1.4rem;margin:.3rem}#bossReward button{margin-top:1rem;padding:.85rem 1.4rem;border:1px solid #ffe39b;border-radius:99px;background:linear-gradient(90deg,#a77cdb,#e6a5c4);color:#211638;font-weight:bold;font-size:1rem}
+</style>
 <meta name="theme-color" content="#14173f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Vlogのさーさ">
@@ -534,7 +537,7 @@ body{
 <div class="hbubble" id="hbubble" hidden></div>
 </div></div></div>
 <div id="quest" hidden></div>
-<div id="qclear" hidden role="dialog" aria-modal="true" aria-label="クエストクリア"><small>Quest 1-1　星降りの草原</small><h2>QUEST CLEAR!</h2><button type="button" class="big" id="qback">クエスト選択に戻る</button></div>
+<div id="bossReward" hidden role="dialog" aria-modal="true" aria-label="戦闘勝利報酬"><div class="reward-card"><div class="reward-kicker">QUEST 1-5　BOSS CLEAR</div><h2>戦闘勝利！</h2><p>星喰いの番人を打ち破った！<br>解き放たれた星の力が、さーさの新たな魔法となった。</p><div class="reward-spell">✨ 新しく覚えた魔法<strong id="bossRewardSpell">夜空の魔法</strong><span>夜の星々を呼び、闇を照らす魔法。</span></div><p>この勝利を胸に、次の冒険へ進もう。</p><button type="button" id="bossRewardBack">クエスト選択画面に戻る</button></div></div>\n<div id="qclear" hidden role="dialog" aria-modal="true" aria-label="クエストクリア"><small>Quest 1-1　星降りの草原</small><h2>QUEST CLEAR!</h2><button type="button" class="big" id="qback">クエスト選択に戻る</button></div>
 <div id="how" hidden role="dialog" aria-modal="true" aria-label="メニュー"><div class="ctabs"><button type="button" data-tab="how">あそびかた</button><button type="button" data-tab="title">タイトルへ</button><button type="button" data-tab="new" id="tabNew">はじめから</button></div><div class="hb" data-pane="how"><div><h4>▶ 移動と調べる（スマホ・タブレット）</h4><ul><li>地面をタップ：その場所まで歩きます。指を置いたままにすると追いかけます</li><li>人や物をタップ：近づいて、話したり調べたりします</li><li>敵をタップ：近づいて戦闘が始まります</li><li>会話中は画面をタップで次へ。選択肢はタップで決定</li></ul></div><div><h4>▶ メニュー</h4><ul><li>右上の「メニュー」で、魔法・思い出・旅の記録を見られます</li><li>「魔法」タブで「お菓子の魔法」を覚えていれば、タップして回復できます</li><li>右上の「♪」で音のON/OFF</li></ul></div><div><h4>▶ 戦闘</h4><ul><li>コマンドをタップして選びます（魔法・祈る・対話・逃げる）</li><li>「記憶の魔法」で相手を知ると、「対話」で戦わずに解決できることがあります</li></ul></div><div><h4>▶ パソコン</h4><ul><li>移動：<kbd>↑↓←→</kbd> / <kbd>WASD</kbd>　クリックはタップと同じ</li><li>調べる・決定：<kbd>Z</kbd> / <kbd>Enter</kbd> / <kbd>Space</kbd></li><li>メニュー・戻る：<kbd>X</kbd> / <kbd>M</kbd> / <kbd>Esc</kbd></li></ul></div><p style="font-size:.9em">旅の記録は自動で保存されます。クエスト1-1は草原の入口から始まります。</p></div><div class="hb cpane" data-pane="title" hidden><p>タイトル画面に戻ります。旅の記録は残ります。</p><button type="button" class="big" id="htitle">タイトルへ戻る</button></div><div class="hb cpane" data-pane="new" hidden><p>はじめから旅に出ると、<br>今の記録は上書きされます。</p><button type="button" class="big" id="hnew">はじめから旅に出る</button></div><button type="button" class="big" id="howx">とじる</button></div>
 <div id="battle" hidden><canvas id="bc"></canvas><div class="bframe"><div id="einfo" class="bpan"></div><div id="bpanel" class="bpan"><div id="binfo"></div><div id="bbody"><div id="bcmd" hidden></div><div id="blog"></div></div></div></div></div>
 <div id="dlg" class="box" hidden><div id="dname"></div><div id="dtext"></div><div id="dnext">▼</div></div>
@@ -1627,8 +1630,12 @@ async function startQuest(){
     const result=await battle('nightwarden');
     if(result==='win'){
       S.cleared=S.cleared||{};S.cleared['1-5']=true;
-      await learn('night','番人の胸に宿っていた星が、夜空へと解き放たれた。夜空の魔法がさーさに受け継がれた。');
-      save();toast('Quest 1-5 CLEAR!');
+      if(!hasSp('night')){S.spells.push('night');sfx('learn')}
+      save();
+      // ボス撃破後はフィールドへ戻さず、報酬画面を表示する。
+      $('#bossRewardSpell').textContent=SPELLS.night.n;
+      $('#battle').hidden=true;$('#hud').hidden=true;$('#bossReward').hidden=false;
+      mode='bossReward';
     }
     return;
   }
@@ -1654,6 +1661,11 @@ function backToQuest(){
   $('#qclear').hidden=true;mode='home';openQuest();
 }
 $('#qback').onclick=backToQuest;
+$('#bossRewardBack').onclick=()=>{
+  if(mode!=='bossReward')return;
+  $('#bossReward').hidden=true;$('#battle').hidden=true;$('#hud').hidden=true;
+  mode='quest';questSel=4;renderQuest();$('#quest').hidden=false;
+};
 $('#htap').onclick=tapSasa;
 $('#hgo').onclick=openQuest;
 $('#htitle').onclick=()=>{if(!busy)showTitle()};

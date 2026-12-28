@@ -1561,6 +1561,65 @@ function battleImg(u){
 }
 const enemyImg=type=>battleImg(`enemies/${type}.webp`);
 enemyImg('phantom'); // 画像がある敵は先読み
+
+// ---- 魔法エフェクト ----
+// magic/effect フォルダの画像を使う。増やすときは「魔法のID: 'magic/effect/ファイル名'」を追加する。
+// 画像は透過・正方形で、下から約78%の高さに魔法陣の中心が来る構図。
+const MAGIC_FX={star:'magic/effect/star.webp'};
+Object.values(MAGIC_FX).forEach(battleImg); // 先読み
+const FX_HIT=650,FX_END=1600; // 命中までと全体の時間（ミリ秒）
+// 再生を始め、命中のタイミングで戻る。画像が無いときは何もしない（従来の演出のみ）
+async function playMagicFx(id){
+  const src=MAGIC_FX[id],im=src&&battleImg(src);
+  if(!im)return;
+  B.fx={im,start:performance.now()};
+  await wait(FX_HIT);
+}
+const clamp01=v=>Math.max(0,Math.min(1,v));
+const easeOut=v=>1-Math.pow(1-clamp01(v),3);
+// 敵の後ろ（front=false）と手前（front=true）の2回に分けて描き、敵が渦に包まれて見えるようにする
+function drawMagicFx(c,t,front,ex,ey,size){
+  const fx=B.fx;if(!fx)return;
+  const e=t-fx.start;
+  if(e>=FX_END){if(front)B.fx=null;return}
+  const p=clamp01((e-250)/450);if(p<=0)return; // 弾が届く少し前から魔法陣が開く
+  const S0=size*1.65,open=easeOut(p),rise=easeOut((e-350)/450),fade=1-clamp01((e-1150)/(FX_END-1150));
+  const sx=.55+.45*open,sy=.35+.65*rise;
+  c.save();c.imageSmoothingEnabled=true;
+  c.translate(ex,ey);c.scale(sx*(1+.08*clamp01((e-1150)/450)),sy);
+  if(front){c.globalCompositeOperation='lighter';c.globalAlpha=.4*fade*rise}
+  else c.globalAlpha=open*fade;
+  c.drawImage(fx.im,-S0/2,-S0*.777,S0,S0);
+  c.restore();
+}
+function fxStar(c,x,y,r,col){
+  c.fillStyle=col;c.beginPath();
+  for(let i=0;i<8;i++){const a=i*Math.PI/4,d=i%2?r*.28:r;c[i?'lineTo':'moveTo'](x+Math.cos(a)*d,y+Math.sin(a)*d)}
+  c.closePath();c.fill();
+}
+// 星の弾丸と命中時のきらめき
+function drawMagicStars(c,t,from,to,U){
+  if(!B.fx)return;
+  const e=t-B.fx.start;
+  c.save();c.globalCompositeOperation='lighter';c.shadowBlur=2.5*U;
+  for(let i=0;i<7;i++){
+    const p=(e-i*45)/380;if(p<0||p>1)continue;
+    const col=['#fff2b8','#aee8ff','#d9c2ff'][i%3];c.shadowColor=col;
+    for(let k=0;k<6;k++){ // 尾を引く
+      const q=p-k*.035;if(q<0)break;
+      const x=from[0]+(to[0]-from[0])*q,y=from[1]+(to[1]-from[1])*q-Math.sin(q*Math.PI)*(8+(i%4)*6)*U;
+      c.globalAlpha=1-k*.16;fxStar(c,x,y,(2.8-k*.4)*U,col);
+    }
+  }
+  const h=(e-FX_HIT)/500;
+  if(h>=0&&h<1){
+    c.globalAlpha=1-h;c.shadowColor='#ffe9a8';
+    for(let i=0;i<12;i++){const a=i*Math.PI/6+.3,d=(4+easeOut(h)*(18+(i%3)*6))*U;
+      fxStar(c,to[0]+Math.cos(a)*d,to[1]+Math.sin(a)*d,(2.6-h*1.5)*U,i%2?'#fff2b8':'#bfe4ff')}
+    fxStar(c,to[0],to[1],12*U*(1-h),'#ffffff');
+  }
+  c.restore();
+}
 const mkCanvas=(w,h)=>{const k=document.createElement('canvas');k.width=w;k.height=h;return k};
 
 // 夜空と草原の背景（画面サイズが変わったときだけ描き直す）
@@ -1671,6 +1730,7 @@ function drawBattle(t){
   if(B.dead>0)B.dead=Math.max(.001,B.dead-.03);
   c.globalAlpha=B.dead>0?B.dead:1;
   shadow(ex,ey,size*.3);
+  c.save();drawMagicFx(c,t,false,ex,ey,size);c.restore();
   const own=enemyImg(B.type),x0=ex-size/2+ox,y0=ey-size*1.02+bob;
   c.imageSmoothingEnabled=false;
   c.save();c.shadowColor=B.type==='phantom'?'rgba(150,100,255,.85)':B.f.col;c.shadowBlur=4*U;
@@ -1684,11 +1744,13 @@ function drawBattle(t){
   c.restore();
   if(!own&&B.type==='phantom')[[.02,.3,.11,-.45],[.93,.37,.07,.2],[.84,.82,.09,.55],[.0,.68,.035,1],[.86,.14,.035,.3]].forEach(([x,y,s,a],i)=>crystal(c,x0+x*size,y0+y*size+Math.sin(t/420+i*1.7)*U,s*size,a));
   c.globalAlpha=1;
+  drawMagicFx(c,t,true,ex,ey,size);
   // 味方
   const hero=(im,cx,fy,wid,ph)=>{if(!im.complete||!im.naturalWidth)return;const hh=wid*im.naturalHeight/im.naturalWidth;shadow(cx,fy,wid*.36);c.imageSmoothingEnabled=false;c.drawImage(im,Math.round(cx-wid/2),Math.round(fy-hh+Math.sin(t/300+ph)*.5*U),wid,hh)};
   const hw=Math.min(20*U,h*.11);
   if(S.luna)hero(battleUfuruImg,fx+66*U,h*.59,hw*.82,0);
   hero(battleSasaImg,fx+85*U,h*.612,hw,1.2);
+  drawMagicStars(c,t,[fx+78*U,h*.612-hw*.9],[ex,ey-size*.5],U);
   if(B.flash>0){R(c,0,0,w,h,`rgba(255,255,255,${B.flash/10})`);B.flash--}
   if(fadeA>0)R(c,0,0,w,h,`rgba(0,0,0,${fadeA})`);
 }
@@ -1718,7 +1780,7 @@ async function battle(type,o={}){
         if(S.mp<s.mp){await msg('魔力が足りない！');acted=false}
         else{
           S.mp-=s.mp;await msg(`さーさは${s.n}を使った！`,600);
-          if(s.t==='atk'){const[d,ms]=dmgCalc(s);B.hp-=d;B.shake=10;B.flash=4;sfx('magic');for(const t of ms)await msg(t,600);await msg(`${f.n}に${d}のダメージ！`);
+          if(s.t==='atk'){const[d,ms]=dmgCalc(s);sfx('magic');await playMagicFx(id);B.hp-=d;B.shake=10;B.flash=4;if(MAGIC_FX[id])sfx('hit');for(const t of ms)await msg(t,600);await msg(`${f.n}に${d}のダメージ！`);
             if(s.heal){S.hp=Math.min(S.mhp,S.hp+s.heal);await msg(`花の香りで体力が${s.heal}回復した。`,700)}}
           else if(s.t==='stun'){B.stun=2;await msg('音が消えた。相手は動きを止めた。')}
           else if(s.t==='memo'){B.known=true;await msg('この敵の記憶が流れ込んでくる……',800);await msg(f.story,1800);await msg('弱点を見抜いた。「対話」できるかもしれない。'+f.hint,1700)}

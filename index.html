@@ -1239,7 +1239,12 @@ async function encounter(f){
     if(q===0){await say('さーさ','……ただいま。');await say('',FOES.guard.peace);reward('peace');S.gone[f.id]=1;save();return}
   }
   const r=await battle(f.type,{mul:f.mul});
-  if(r==='win'||r==='peace'){S.gone[f.id]=1;save()}
+  if(r==='win'||r==='peace'){
+    S.gone[f.id]=1;
+    // 星降りの草原の幻影は、実際に倒すか対話で解決した場合だけ撃破済みにする。
+    if(A.id==='meadow'&&f.id==='meadow_phantom')S.flags.meadowPhantomDefeated=1;
+    save();
+  }
   else if(r==='lose'){await say('','さーさは力尽きて……気がつくと、道端で目を覚ました。');S.hp=S.mhp;S.mp=S.mmp;await fadeTo(1);passTime(1);S.x=11;S.y=7;player.mv=null;await fadeTo(0)}
 }
 
@@ -1579,12 +1584,12 @@ async function startQuest(){
     }
     return;
   }
-  // 1-1：幻影は初回入場時のみ出現。2回目以降は撃破済み扱いで再出現させない。
-  // 初回入場フラグはセーブに保存し、再入場・再起動後も状態を維持する。
-  if(S.flags.meadowPhantomEntered){
+  // 1-1：幻影は実際に倒すか、対話で解決するまで再入場時にも出現する。
+  // 旧版では2回目の入場だけでgone扱いにしていたため、撃破記録がない旧セーブは出現状態へ戻す。
+  if(S.flags.meadowPhantomDefeated){
     S.gone.meadow_phantom=1;
   }else{
-    S.flags.meadowPhantomEntered=1;
+    delete S.gone.meadow_phantom;
   }
   // 1-1へ入るたび、開始位置とエリアだけを戻す。取得・攻略フラグは保持。
   Object.assign(S,{area:'meadow',x:3,y:7,dir:1,hp:S.mhp||70,mp:S.mmp||35});

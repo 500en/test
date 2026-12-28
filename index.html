@@ -1230,8 +1230,9 @@ async function interact(tg){
   const f=findNear(foeVis());if(f)await encounter(f);
 }
 async function encounter(f){
-  // ダンジョンの敵との戦闘には、攻撃魔法「星屑の魔法」が必要。
-  if(!['meadow','village'].includes(A.id)&&!hasSp('star')){await say('さーさ','戦う魔法がない…');return}
+  // 星降りの草原フィールドの敵だけ、星屑の魔法の所持を確認する。
+  // 未取得なら戦闘を開始せず、案内メッセージを表示する。
+  if(A.id==='meadow'&&!hasSp('star')){await say('さーさ','戦う魔法がない…');return}
   await say('',FOES[f.type].intro);
   if(f.type==='guard'&&F('pass')){
     const q=await ch(['合言葉を告げる','身構える']);
@@ -1569,7 +1570,7 @@ async function startQuest(){
   if(questId==='1-5'){
     Object.assign(S,{area:'meadow',x:3,y:7,dir:1,hp:S.mhp||70,mp:S.mmp||35});
     save();fadeA=0;await startGame(false,false);
-    if(!hasSp('star')){await say('さーさ','戦う魔法がない…');return}
+    // 1-5のボス戦は星屑の魔法の所持条件とは無関係に開始する。
     const result=await battle('nightwarden');
     if(result==='win'){
       S.cleared=S.cleared||{};S.cleared['1-5']=true;

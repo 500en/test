@@ -1314,11 +1314,13 @@ function showTitle(){
   $('#how').hidden=true;closeHome();const t=$('#title');t.innerHTML=titleHTML;t.className='ttl';t.hidden=false;mode='title';$('#battle').hidden=true;$('#hud').hidden=true;
   const has=load();const wolfmate=t.querySelector('.wolfmate');if(wolfmate)wolfmate.hidden=!(has&&has.luna);const st=$('#start');st.onclick=async()=>{if(st.disabled)return;st.disabled=true;const se=new Audio('fantasy_start_crystal.wav');se.preload='auto';try{const ended=new Promise(resolve=>{se.addEventListener('ended',resolve,{once:true});se.addEventListener('error',resolve,{once:true});});await se.play();await ended;}catch(e){}showHome();};
 }
-async function startGame(isNew){
+async function startGame(isNew,showMeadowIntro=false){
   closeHome();
   if(isNew)S=newState();
   $('#title').hidden=true;mode='map';syncFieldBgm();buildArea(S.area);initParts();trail=[{x:S.x,y:S.y,d:S.dir}];player.mv=null;held=[];tapT=null;
-  if(isNew)run(async()=>{
+  // 新規開始時だけでなく、1-1へ入るたびに導入会話を表示する。
+  // 会話表示だけを再実行し、取得済み魔法・記憶・アイテム等の進行データは変更しない。
+  if(isNew||showMeadowIntro)run(async()=>{
     await say('','星降りの草原。風が草を揺らし、夜空にはいくつもの星が流れている。');
     await say('さーさ','……今日も、いい風。');
     await say('さーさ','はらぺことの約束の場所は、どこだったかな。忘れちゃったけど、歩いていれば思い出す。知らない魔法も、きっと見つかる。');
@@ -1525,13 +1527,25 @@ $('#quest').addEventListener('click',e=>{
   if(b.dataset.nav==='quest')return;
   toast('準備中です');
 });
-// 1-1「星降りの草原」：毎回、草原の入口から始める（覚えた魔法などは引き継ぐ）
+// 1-1「星降りの草原」：入場ごとに入口・導入会話へ戻す。
+// セーブデータの取得状況は保持し、取得済みの魔法・記憶・敵撃破状態を初期化しない。
 function startQuest(){
   if(busy)return;
   if(QUEST_CHAPTER.quests[questSel].id!=='1-1'){toast('準備中です');return}
   const saved=load();
-  if(saved){S=saved;S.luna=!!S.luna;Object.assign(S,{area:'meadow',x:3,y:7,dir:1,hp:S.mhp,mp:S.mmp});delete S.gone.m_ph}
-  fadeA=0;startGame(!saved);
+  S=saved||newState();
+  // 古いセーブデータにも対応し、所持状況の配列・フラグを安全に補完する。
+  S.spells=Array.isArray(S.spells)?S.spells:[];
+  S.gran=Array.isArray(S.gran)?S.gran:[];
+  S.flags=S.flags&&typeof S.flags==='object'?S.flags:{};
+  S.gone=S.gone&&typeof S.gone==='object'?S.gone:{};
+  S.people=Array.isArray(S.people)?S.people:[];
+  S.places=Array.isArray(S.places)?S.places:['星降りの草原'];
+  S.luna=!!S.luna;
+  // 入場時に戻すのは1-1の開始位置とエリアのみ。取得・攻略フラグには触れない。
+  Object.assign(S,{area:'meadow',x:3,y:7,dir:1,hp:S.mhp||70,mp:S.mmp||35});
+  save();
+  fadeA=0;startGame(false,true);
 }
 function showClear(){
   mode='clear';held=[];tapT=null;player.mv=null;

@@ -61,13 +61,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelate
 #mbody .row i{color:var(--dim);font-style:normal;text-align:left}
 #battle{position:absolute;inset:0;pointer-events:none}
 #battle>*{pointer-events:auto}
-#binfo{position:absolute;left:3%;right:3%;top:11%;font-size:.8em;line-height:1.35}#binfo .st{display:grid;grid-template-columns:.8fr 1.1fr 1.1fr;gap:.6em;align-items:center}
-#einfo{position:absolute;left:3%;right:3%;top:2%;font-size:.8em;line-height:1.35}
 .bar{height:.5em;background:#333a73;border-radius:2px;overflow:hidden;margin:.15em 0}
 .bar>div{height:100%;background:var(--mint);transition:width .3s}
 .bar.mp>div{background:#8fb4ff}.bar.e>div{background:var(--red)}
-#blog{position:absolute;left:3%;right:3%;bottom:3%;height:15%;overflow:hidden}
-#bcmd{position:absolute;left:3%;right:3%;bottom:19%;max-height:56%;overflow:auto}#bcmd.g2{display:grid;grid-template-columns:1fr 1fr;gap:.1em .3em;font-size:.92em}
 #title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7em;padding:0 6%;text-align:center;overflow:hidden;background:radial-gradient(ellipse at 50% 28%,#2f3480,#14173f 55%,#0b0d22 100%)}
 #title::before,#title::after{content:'';position:absolute;inset:0;pointer-events:none;background-repeat:repeat;opacity:.9}
 #title::before{background-image:radial-gradient(1.5px 1.5px at 12% 14%,#fff,transparent),radial-gradient(1px 1px at 28% 6%,#cfe,transparent),radial-gradient(1.5px 1.5px at 47% 11%,#fff,transparent),radial-gradient(1px 1px at 63% 5%,#fff,transparent),radial-gradient(2px 2px at 82% 13%,#ffe9a8,transparent),radial-gradient(1px 1px at 91% 28%,#fff,transparent),radial-gradient(1px 1px at 6% 40%,#fff,transparent),radial-gradient(1.5px 1.5px at 94% 52%,#cfe,transparent),radial-gradient(1px 1px at 4% 66%,#fff,transparent),radial-gradient(1.5px 1.5px at 90% 80%,#fff,transparent),radial-gradient(1px 1px at 20% 90%,#ffe9a8,transparent);animation:tw 3.2s steps(2) infinite}
@@ -188,7 +184,7 @@ body{
   border:0;
 }
 /* メニューなど、画面内の一覧だけは必要に応じてスクロール可能 */
-#mbody,#bcmd,.hb{
+#mbody,.hb{
   overscroll-behavior:contain;
   touch-action:pan-y;
 }
@@ -250,9 +246,6 @@ body{
   bottom:2%;
   min-height:19%;
 }
-#battle #blog{
-  bottom:2%;
-}
 #topbtns{
   top:max(1.2%, env(safe-area-inset-top,0px));
   right:max(1.2%, env(safe-area-inset-right,0px));
@@ -264,10 +257,47 @@ body{
   #menu{font-size:.85em}
 }
 @media (max-width:420px){
-  #binfo .st{grid-template-columns:1fr 1fr;gap:.25em}
-  #bcmd.g2{grid-template-columns:1fr 1fr}
 }
 
+
+
+/* ===== 戦闘画面 ===== */
+#battle{container-type:size;font-family:var(--ui);font-weight:700}
+#battle>.bframe{position:absolute;top:0;bottom:0;left:0;right:0;margin:0 auto;container-type:size;pointer-events:none}
+@container (min-aspect-ratio:9/16){#battle>.bframe{width:56.25cqh}}
+.bframe>*{pointer-events:auto}
+.bpan{position:absolute;left:3%;right:3%;border-radius:1.2cqw;border:2px solid;color:#fff;line-height:1.35}
+.bpan::after{content:'';position:absolute;inset:.7cqw;border:1px solid;border-color:inherit;border-radius:.8cqw;opacity:.55;pointer-events:none}
+#einfo.bpan{top:12.7%;padding:1.1cqw 2.6cqw 2cqw;font-size:3.2cqw;border-color:#c8545e;background:linear-gradient(rgba(92,24,44,.93),rgba(58,14,34,.93));box-shadow:0 0 2cqw rgba(200,50,70,.45)}
+.ehead{display:flex;justify-content:space-between;align-items:center;gap:.6em;text-shadow:0 .1em .2em #000}
+.ehead small{color:#f6d9b0;font-size:.95em;text-align:right}
+.hpbar{height:2cqw;margin-top:.6cqw;border-radius:99px;background:#1c1030;border:1px solid rgba(255,255,255,.35);overflow:hidden}
+.hpbar>i{display:block;height:100%;border-radius:99px;transition:width .3s}
+.hpbar.e>i{background:linear-gradient(#ff8a86,#e0303c 55%,#a81828)}
+.hpbar.hp>i{background:linear-gradient(#a8ffe6,#2fd6ac 55%,#16967e)}
+.hpbar.mp>i{background:linear-gradient(#a6dcff,#2f94f0 55%,#1a5cb8)}
+#bpanel.bpan{bottom:12.6%;padding:2.2cqw;border-color:#c3a466;background:linear-gradient(rgba(24,44,78,.95),rgba(12,24,48,.96));box-shadow:0 0 0 2px #0b1530,0 1cqw 3cqw rgba(0,0,0,.5)}
+#binfo{display:grid;grid-template-columns:14cqw 1fr 45cqw;gap:2cqw;align-items:center;padding:.4cqw 0 2cqw;border-bottom:1px solid rgba(195,164,102,.55)}
+#binfo img{width:14cqw;height:auto;image-rendering:pixelated}
+.bname{font-size:4.1cqw;white-space:nowrap;text-shadow:0 .1em .2em #000}
+.bname small{display:block;font-size:.82em;color:#cfd8ee}
+.bst-row+.bst-row{margin-top:.8cqw}
+.blabel{display:flex;align-items:baseline;gap:1cqw;font-size:3.3cqw}
+.blabel.hp{color:#6ff0c8}.blabel.mp{color:#7cc4ff}
+.blabel span{margin-left:auto;color:#b9c6e0}
+.blabel b{font-size:1.3em;color:#fff}
+#bbody{height:15.2cqw;margin-top:2cqw;position:relative}
+#bcmd{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:6.8cqw;gap:1.6cqw;max-height:52cqh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+#bbody:has(#bcmd:not([hidden])){height:auto;min-height:15.2cqw}
+#bcmd:has(>:nth-child(5)):not(:has(>:nth-child(6))){grid-auto-rows:4.2cqw;gap:1.2cqw}
+#bcmd .opt{display:flex;align-items:center;gap:.4em;min-width:0;padding:0 .4em 0 2em;font-size:3.5cqw;white-space:nowrap;overflow:hidden;border:2px solid #4a6a9e;border-radius:1.2cqw;background:linear-gradient(#1f3a66,#152a4e)}
+#bcmd .opt.sel{color:#ffe38a;border-color:#f0c85a;background:linear-gradient(#4a4a42,#2c3040);box-shadow:0 0 1.6cqw rgba(255,210,90,.6)}
+#bcmd .opt.sel::before{left:.7em;top:50%;transform:translateY(-50%)}
+#bcmd .opt small{margin-left:auto;font-size:.8em;opacity:.8}
+#bcmd .opt.wide{grid-column:1/-1}
+#blog{height:100%;overflow:auto;font-size:3.5cqw;line-height:1.55;padding:0 1cqw;white-space:pre-wrap}
+#bcmd:not([hidden])~#blog{display:none}
+#battle:not([hidden])~#toast{top:22%}
 
 /* ===== PWA起動時クレジット画面 ===== */
 #startupSplash{
@@ -485,8 +515,8 @@ body{
 </div></div></div>
 <div id="quest" hidden></div>
 <div id="qclear" hidden role="dialog" aria-modal="true" aria-label="クエストクリア"><small>Quest 1-1　星降りの草原</small><h2>QUEST CLEAR!</h2><p>草原の出口にたどり着いた。</p><button type="button" class="big" id="qback">クエスト選択に戻る</button></div>
-<div id="how" hidden role="dialog" aria-modal="true" aria-label="メニュー"><div class="ctabs"><button type="button" data-tab="how">あそびかた</button><button type="button" data-tab="title">タイトルへ</button><button type="button" data-tab="new" id="tabNew">はじめから</button></div><div class="hb" data-pane="how"><div><h4>▶ 移動と調べる（スマホ・タブレット）</h4><ul><li>地面をタップ：その場所まで歩きます。指を置いたままにすると追いかけます</li><li>人や物をタップ：近づいて、話したり調べたりします</li><li>敵をタップ：近づいて戦闘が始まります</li><li>会話中は画面をタップで次へ。選択肢はタップで決定</li></ul></div><div><h4>▶ メニュー</h4><ul><li>右上の「メニュー」で、魔法・思い出・旅の記録を見られます</li><li>「魔法」タブで「お菓子の魔法」を覚えていれば、タップして回復できます</li><li>右上の「♪」で音のON/OFF</li></ul></div><div><h4>▶ 戦闘</h4><ul><li>コマンドをタップして選びます（魔法・杖・対話・逃げる）</li><li>「記憶の魔法」で相手を知ると、「対話」で戦わずに解決できることがあります</li></ul></div><div><h4>▶ パソコン</h4><ul><li>移動：<kbd>↑↓←→</kbd> / <kbd>WASD</kbd>　クリックはタップと同じ</li><li>調べる・決定：<kbd>Z</kbd> / <kbd>Enter</kbd> / <kbd>Space</kbd></li><li>メニュー・戻る：<kbd>X</kbd> / <kbd>M</kbd> / <kbd>Esc</kbd></li></ul></div><p style="font-size:.9em">旅の記録は自動で保存されます。クエスト1-1は草原の入口から始まります。</p></div><div class="hb cpane" data-pane="title" hidden><p>タイトル画面に戻ります。旅の記録は残ります。</p><button type="button" class="big" id="htitle">タイトルへ戻る</button></div><div class="hb cpane" data-pane="new" hidden><p>はじめから旅に出ると、<br>今の記録は上書きされます。</p><button type="button" class="big" id="hnew">はじめから旅に出る</button></div><button type="button" class="big" id="howx">とじる</button></div>
-<div id="battle" hidden><div id="binfo" class="box"></div><div id="einfo" class="box"></div><div id="bcmd" class="box" hidden></div><div id="blog" class="box"></div></div>
+<div id="how" hidden role="dialog" aria-modal="true" aria-label="メニュー"><div class="ctabs"><button type="button" data-tab="how">あそびかた</button><button type="button" data-tab="title">タイトルへ</button><button type="button" data-tab="new" id="tabNew">はじめから</button></div><div class="hb" data-pane="how"><div><h4>▶ 移動と調べる（スマホ・タブレット）</h4><ul><li>地面をタップ：その場所まで歩きます。指を置いたままにすると追いかけます</li><li>人や物をタップ：近づいて、話したり調べたりします</li><li>敵をタップ：近づいて戦闘が始まります</li><li>会話中は画面をタップで次へ。選択肢はタップで決定</li></ul></div><div><h4>▶ メニュー</h4><ul><li>右上の「メニュー」で、魔法・思い出・旅の記録を見られます</li><li>「魔法」タブで「お菓子の魔法」を覚えていれば、タップして回復できます</li><li>右上の「♪」で音のON/OFF</li></ul></div><div><h4>▶ 戦闘</h4><ul><li>コマンドをタップして選びます（魔法・祈る・対話・逃げる）</li><li>「記憶の魔法」で相手を知ると、「対話」で戦わずに解決できることがあります</li></ul></div><div><h4>▶ パソコン</h4><ul><li>移動：<kbd>↑↓←→</kbd> / <kbd>WASD</kbd>　クリックはタップと同じ</li><li>調べる・決定：<kbd>Z</kbd> / <kbd>Enter</kbd> / <kbd>Space</kbd></li><li>メニュー・戻る：<kbd>X</kbd> / <kbd>M</kbd> / <kbd>Esc</kbd></li></ul></div><p style="font-size:.9em">旅の記録は自動で保存されます。クエスト1-1は草原の入口から始まります。</p></div><div class="hb cpane" data-pane="title" hidden><p>タイトル画面に戻ります。旅の記録は残ります。</p><button type="button" class="big" id="htitle">タイトルへ戻る</button></div><div class="hb cpane" data-pane="new" hidden><p>はじめから旅に出ると、<br>今の記録は上書きされます。</p><button type="button" class="big" id="hnew">はじめから旅に出る</button></div><button type="button" class="big" id="howx">とじる</button></div>
+<div id="battle" hidden><canvas id="bc"></canvas><div class="bframe"><div id="einfo" class="bpan"></div><div id="bpanel" class="bpan"><div id="binfo"></div><div id="bbody"><div id="bcmd" hidden></div><div id="blog"></div></div></div></div></div>
 <div id="dlg" class="box" hidden><div id="dname"></div><div id="dtext"></div><div id="dnext">▼</div></div>
 <div id="choice" class="box" hidden></div>
 <div id="menu" class="box" hidden><div id="tabs"></div><div id="mbody"></div></div>
@@ -1104,9 +1134,10 @@ async function say(name,...ts){
 }
 async function ch(opts,el='#choice'){
   const box=$(el);let sel=0;
-  const draw=()=>{box.innerHTML='';opts.forEach((o,i)=>{const d=document.createElement('div');d.className='opt'+(i===sel?' sel':'');d.textContent=o;d.tabIndex=0;d.onclick=()=>{sel=i;press('ok')};box.appendChild(d)});const sl=box.querySelector('.sel');if(sl&&sl.scrollIntoView)sl.scrollIntoView({block:'nearest'})};
+  const draw=()=>{box.innerHTML='';opts.forEach((o,i)=>{const d=document.createElement('div');d.className='opt'+(i===sel?' sel':'');d.textContent=o;if(el==='#bcmd'){const m=o.match(/^(.*)　(MP\d+)$/);if(m){d.textContent=m[1];const sm=document.createElement('small');sm.textContent=m[2];d.appendChild(sm)}if(opts.length%2&&i===opts.length-1)d.classList.add('wide')}d.tabIndex=0;d.onclick=()=>{sel=i;press('ok')};box.appendChild(d)});const sl=box.querySelector('.sel');if(sl&&sl.scrollIntoView)sl.scrollIntoView({block:'nearest'})};
   box.hidden=false;draw();
-  while(true){const k=await nextKey();if(k==='up')sel=(sel+opts.length-1)%opts.length;else if(k==='down')sel=(sel+1)%opts.length;else if(k==='ok')break;draw()}
+  const v=el==='#bcmd'?2:1;
+  while(true){const k=await nextKey();const step=k==='up'?-v:k==='down'?v:el==='#bcmd'&&k==='left'?-1:el==='#bcmd'&&k==='right'?1:0;if(step)sel=(sel+step+opts.length)%opts.length;else if(k==='ok')break;draw()}
   box.hidden=true;return sel;
 }
 function hud(){
@@ -1494,31 +1525,161 @@ showTitle();
 // ---- battle ----
 let B=null;
 const rnd=n=>Math.floor(Math.random()*n);
+// ---- battle screen ----
+let faceURL='';
+function sasaFace(){
+  if(faceURL||!battleSasaImg.complete||!battleSasaImg.naturalWidth)return faceURL;
+  const k=document.createElement('canvas');k.width=93;k.height=84;k.getContext('2d').drawImage(battleSasaImg,0,0,93,84,0,0,93,84);
+  return faceURL=k.toDataURL();
+}
+const pct=(v,m)=>Math.max(0,Math.min(100,100*v/m));
 function bars(){
   if(!B)return;
-  $('#binfo').innerHTML=`<div class="st"><div>さーさ<br>Lv${S.lv}</div><div>HP ${S.hp}/${S.mhp}<div class="bar"><div style="width:${100*S.hp/S.mhp}%"></div></div></div><div>MP ${S.mp}/${S.mmp}<div class="bar mp"><div style="width:${100*S.mp/S.mmp}%"></div></div></div></div>`;
-  const f=B.f;const wk=B.known?(f.weak.length?'弱点：'+f.weak.map(e=>EL[e]).join('・'):'')+(f.res.length?'　耐性：'+f.res.map(e=>EL[e]).join('・'):''):'弱点：？？？';$('#einfo').innerHTML=`<div style="display:flex;justify-content:space-between;gap:.5em"><span>${f.n}</span><small>${wk}</small></div><div class="bar e"><div style="width:${Math.max(0,100*B.hp/B.mhp)}%"></div></div>`;
+  const row=(cls,icon,label,v,m)=>`<div class="bst-row"><div class="blabel ${cls}">${icon} ${label}<span><b>${v}</b> / ${m}</span></div><div class="hpbar ${cls}"><i style="width:${pct(v,m)}%"></i></div></div>`;
+  $('#binfo').innerHTML=`<img src="${sasaFace()}" alt=""><div class="bname">さーさ<small>Lv${S.lv}</small></div><div>${row('hp','♥','HP',S.hp,S.mhp)}${row('mp','<svg width=".8em" height="1em" viewBox="0 0 8 10" fill="currentColor"><path d="M4 0Q8 5 8 6.5a4 3.5 0 0 1-8 0Q0 5 4 0z"/></svg>','MP',S.mp,S.mmp)}</div>`;
+  const f=B.f,wk=B.known?(f.weak.length?'弱点：'+f.weak.map(e=>EL[e]).join('・'):'')+(f.res.length?'　耐性：'+f.res.map(e=>EL[e]).join('・'):''):'弱点：？？？';
+  $('#einfo').innerHTML=`<div class="ehead"><span>${f.n}</span><small>${wk}</small></div><div class="hpbar e"><i style="width:${pct(B.hp,B.mhp)}%"></i></div>`;
 }
 async function msg(t,ms=850){$('#blog').textContent=t;bars();await wait(ms)}
+
+// ★画像の差し替え：battle フォルダに置くと、下の手描きの代わりに表示されます（無ければ手描き）
+//   battle/bg.webp（背景・縦長）、battle/enemy_phantom.webp などの敵（透過・正方形）
+const battleImgs={};
+function battleImg(u){
+  let im=battleImgs[u];
+  if(!im){im=battleImgs[u]=new Image();im.src=u}
+  return im.complete&&im.naturalWidth?im:null;
+}
+const mkCanvas=(w,h)=>{const k=document.createElement('canvas');k.width=w;k.height=h;return k};
+
+// 夜空と草原の背景（画面サイズが変わったときだけ描き直す）
+let bbg=null,twinkles=[];
+function paintBg(w,h){
+  const k=mkCanvas(w,h),c=k.getContext('2d'),r=rng(20261228),u=Math.min(w,h*9/16)/100;
+  const blob=(x,y,rx,col,a,ry=rx,rot=0)=>{c.save();c.translate(x,y);c.rotate(rot);c.scale(1,ry/rx);const g=c.createRadialGradient(0,0,0,0,0,rx);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(-rx,-rx,rx*2,rx*2);c.restore()};
+  let g=c.createLinearGradient(0,0,0,h*.56);
+  g.addColorStop(0,'#070b24');g.addColorStop(.45,'#111a45');g.addColorStop(.8,'#1c2c58');g.addColorStop(1,'#2f4a6c');
+  c.fillStyle=g;c.fillRect(0,0,w,h);
+  // 天の川（右上から左下へ）
+  const mw=t=>[w*(1.02-t*.92),h*(.02+t*.4)];
+  for(let i=0;i<90;i++){const[x,y]=mw(r());blob(x+(r()-.5)*24*u,y+(r()-.5)*16*u,(7+r()*14)*u,['62,92,160','104,70,150','40,120,150','130,80,140'][i%4],.11)}
+  for(let i=0;i<34;i++){const[x,y]=mw(r());blob(x+(r()-.5)*14*u,y+(r()-.5)*8*u,(4+r()*9)*u,'5,8,28',.4,(1.5+r()*3)*u,-.7)}
+  for(let i=0;i<1100;i++){const near=i<600;let[x,y]=near?mw(r()):[r()*w,r()*h*.5];if(near){x+=(r()-.5)*(r()*44)*u;y+=(r()-.5)*(r()*34)*u}
+    c.fillStyle=`rgba(${['255,255,255','190,215,255','255,225,190'][i%7%3]},${.2+r()*.65})`;const d=(r()<.05?.55:.24)*u;c.fillRect(x,y,d,d)}
+  twinkles=[[85,7,2.4,'#cfefff'],[10,9.5,1.1,'#ffe0a0'],[12,25,1.5,'#dfe8ff'],[29,33.5,1.8,'#fff'],[89,34.5,1.7,'#ffe6a8'],[85,19,1.1,'#fff'],[91,22,.9,'#cfe'],[7,35.5,.9,'#fff'],[61,29.5,.8,'#fff'],[70,10,1,'#ffb8d8']];
+  // 遠くの雲と丘
+  for(let i=0;i<26;i++)blob(r()*w,h*(.45+r()*.08),(8+r()*16)*u,'72,104,140',.2,(3+r()*4)*u);
+  const ridge=(base,amp,col,step)=>{c.fillStyle=col;c.beginPath();c.moveTo(0,h);let y=base;for(let x=0;x<=w+step;x+=step){y+=(r()-.5)*amp;y+=(base-y)*.25;c.lineTo(x,y*h)}c.lineTo(w,h);c.fill()};
+  ridge(.515,.022,'#1d3450',3*u);ridge(.54,.012,'#17303f',2*u);
+  // 木立
+  for(let i=0;i<150;i++){const x=r()*w,e=Math.abs(x/w-.5)*2;blob(x,h*(.551-e*e*.012),(1+r()*2.6*(.3+e))*u,'14,34,40',.95)}
+  // 草原
+  g=c.createLinearGradient(0,h*.555,0,h);
+  g.addColorStop(0,'#244a3e');g.addColorStop(.13,'#4a7248');g.addColorStop(.32,'#2d5238');g.addColorStop(.62,'#152e28');g.addColorStop(1,'#08151a');
+  c.fillStyle=g;c.fillRect(0,h*.555,w,h);
+  for(let i=0;i<60;i++)blob(r()*w,h*(.57+r()*.22),(5+r()*14)*u,r()<.5?'120,160,80':'10,34,30',.17,(1+r()*2)*u);
+  c.lineCap='round';
+  const blade=(x,y,len,lean,col,wid)=>{c.strokeStyle=col;c.lineWidth=wid;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+lean*.25,y-len*.7,x+lean,y-len);c.stroke()};
+  for(let i=0;i<2400;i++){const t=Math.pow(r(),1.15),y=h*(.56+t*.45),len=(.5+t*t*6+r())*u;
+    blade(r()*w,y,len,(r()-.5)*len*.9,t<.45?['#3f6a42','#5d8a4c','#2a4c36','#769a55'][i%4]:['#1d3d2e','#2c5538','#10261f','#3a6a40'][i%4],(.18+t*.3)*u)}
+  for(let i=0;i<90;i++){const t=r(),y=h*(.6+t*.36);c.fillStyle=['#d8e08a','#b9a6ff','#fff3c0','#8fd8ff'][i%4];c.globalAlpha=.35+r()*.5;const d=(.3+t*.6)*u;c.fillRect(r()*w,y,d,d)}
+  c.globalAlpha=1;
+  // 手前の暗い草むら
+  for(let i=0;i<380;i++){const side=r(),x=r()*w,y=h*(.9+side*.12),len=(4+r()*9)*u*(.6+Math.abs(x/w-.5));blade(x,y,len,(r()-.5)*len,['#07171a','#0c2420','#123026'][i%3],(.4+r()*.6)*u)}
+  return k;
+}
+
+// 記憶を奪う幻影（96×96のドット絵を生成）
+let phantomArt=null;
+function makePhantom(){
+  const N=96,k=mkCanvas(N,N),c=k.getContext('2d'),r=rng(77);
+  c.fillStyle='#000';
+  const path=a=>{c.beginPath();c.moveTo(a[0],a[1]);for(let i=2;i<a.length;i+=6)c.bezierCurveTo(...a.slice(i,i+6));c.closePath();c.fill()};
+  // 胴体と尾
+  path([34,36, 33,14,46,6,59,7, 76,8,84,22,82,40, 81,48,78,51,76,56, 73,68,62,76,48,80, 36,83,29,88,20,90, 27,82,24,78,14,80, 24,72,30,70,32,62, 34,54,34,46,34,36]);
+  // 左の触手
+  path([40,42, 28,36,20,42,14,36, 9,31,12,24,20,24, 15,28,17,32,22,32, 30,30,34,30,42,30, 40,34,40,38,40,42]);
+  path([36,56, 26,50,20,62,4,56, 12,64,20,66,26,62, 30,60,34,62,36,66, 36,62,36,60,36,56]);
+  path([38,68, 24,70,18,70,8,76, 16,78,22,78,30,74, 34,74,36,74,38,74, 38,72,38,70,38,68]);
+  // 右の腕
+  path([74,36, 86,34,94,44,93,56, 93,62,89,66,86,62, 90,56,88,48,80,48, 77,48,75,48,73,49, 74,44,74,40,74,36]);
+  path([72,54, 82,56,86,66,80,74, 78,68,76,64,68,64, 70,61,71,58,72,54]);
+  const im=c.getImageData(0,0,N,N),d=im.data,solid=(x,y)=>x>=0&&y>=0&&x<N&&y<N&&d[(y*N+x)*4+3]>110;
+  const mask=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++)mask[y*N+x]=solid(x,y);
+  const M=(x,y)=>x>=0&&y>=0&&x<N&&y<N&&mask[y*N+x];
+  c.clearRect(0,0,N,N);
+  const px=(x,y,col)=>{c.fillStyle=col;c.fillRect(x,y,1,1)};
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    if(!M(x,y)){if(M(x-1,y)||M(x+1,y)||M(x,y-1)||M(x,y+1))px(x,y,'#150a2c');continue}
+    let col;
+    if(!M(x,y-2)||!M(x-2,y))col='#a88ae0';
+    else if(!M(x-4,y-4))col='#6d52a8';
+    else if(!M(x+3,y+3))col='#231245';
+    else{const t=y/N+Math.sin(x*.21+y*.13)*.14+(r()-.5)*.08;col=t<.3?'#4b3480':t<.5?'#3d2a6e':t<.68?'#33225e':'#2a1a50'}
+    px(x,y,col);
+  }
+  // 体内の渦と星屑
+  c.globalCompositeOperation='source-atop';c.strokeStyle='rgba(150,110,220,.55)';c.lineWidth=1.6;
+  [[36,62,54,74,74,52],[30,76,52,66,62,56],[58,12,80,20,78,44]].forEach(a=>{c.beginPath();c.moveTo(a[0],a[1]);c.quadraticCurveTo(a[2],a[3],a[4],a[5]);c.stroke()});
+  for(let i=0;i<60;i++)px(10+r()*80|0,8+r()*80|0,['#fff','#c9b8ff','#8fd8ff','#ffb8e8'][i%4]);
+  [[44,66],[58,70],[52,14],[33,72]].forEach(([x,y])=>{c.fillStyle='#fff';c.fillRect(x,y-2,1,5);c.fillRect(x-2,y,5,1)});
+  c.globalCompositeOperation='source-over';
+  // 顔の影と赤い目
+  c.fillStyle='#0e061f';c.beginPath();c.ellipse(60,34,18,15,0,0,7);c.fill();
+  const rows=(x,y,a,col)=>a.forEach(([o,n],i)=>{c.fillStyle=col;c.fillRect(x+o,y+i,n,1)});
+  [[44,27,[[0,3],[0,6],[1,8],[2,9],[3,8],[4,6],[5,3]]],[63,27,[[9,3],[6,6],[3,8],[1,9],[1,8],[2,6],[4,3]]]].forEach(([x,y,a])=>{
+    rows(x,y,a,'#e01830');rows(x,y+1,a.slice(1,5).map(([o,n])=>[o+1,n-2]),'#ff5a48');c.fillStyle='#ffd9a8';c.fillRect(x+5,y+3,2,2)});
+  return k;
+}
+function crystal(c,x,y,s,rot){
+  c.save();c.translate(x,y);c.rotate(rot);
+  const P=(a,col)=>{c.fillStyle=col;c.beginPath();a.forEach(([px,py],i)=>c[i?'lineTo':'moveTo'](px*s,py*s));c.closePath();c.fill()};
+  c.shadowColor='#9a8cff';c.shadowBlur=s*.8;
+  P([[0,-1],[.55,-.3],[.3,.85],[-.2,1],[-.55,.1]],'#b9c8ff');c.shadowBlur=0;
+  P([[0,-1],[.55,-.3],[0,.05]],'#f2fbff');P([[0,.05],[.55,-.3],[.3,.85]],'#7f86e0');P([[-.55,.1],[0,.05],[-.2,1]],'#8fd0f0');
+  c.restore();
+}
 function drawBattle(t){
-  const c=ctx;const g=c.createLinearGradient(0,0,0,CH);g.addColorStop(0,'#14173f');g.addColorStop(1,'#2d2760');c.fillStyle=g;c.fillRect(0,0,CW,CH);
-  for(let i=0;i<40;i++){const x=(i*97)%CW,y=(i*53)%130;if(Math.sin(t/400+i)>-.3)R(c,x,y,1,1,'#fff')}
-  R(c,0,124,CW,CH-124,'#1d2150');R(c,0,124,CW,2,'#3a3f8a');
+  const cv2=$('#bc'),c=cv2.getContext('2d'),box=cv2.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);
+  const w=Math.round(box.width*dpr),h=Math.round(box.height*dpr);if(!w||!h)return;
+  if(cv2.width!==w||cv2.height!==h){cv2.width=w;cv2.height=h;bbg=null}
+  if(!bbg)bbg=paintBg(w,h);
+  // キャラクターとUIを合わせる縦長の枠
+  const fw=Math.min(w,h*9/16),fx=(w-fw)/2,U=fw/100;
+  const photo=battleImg('battle/bg.webp');
+  const cover=(im,iw,ih)=>{const k=Math.max(w/iw,h/ih);c.drawImage(im,(w-iw*k)/2,(h-ih*k)/2,iw*k,ih*k)};
+  c.imageSmoothingEnabled=true;
+  if(photo)cover(photo,photo.naturalWidth,photo.naturalHeight);
+  else{cover(bbg,bbg.width,bbg.height);
+    twinkles.forEach(([x,y,s,col],i)=>{const k=.65+.35*Math.sin(t/500+i*1.9),X=fx+x*U,Y=y*h/100,L=s*U*k*1.4;c.fillStyle=col;c.globalAlpha=k;c.fillRect(X-L,Y-.15*U,L*2,.3*U);c.fillRect(X-.15*U,Y-L,.3*U,L*2);c.fillRect(X-.45*U,Y-.45*U,.9*U,.9*U)});c.globalAlpha=1}
   if(!B)return;
-  c.save();let ox=B.shake>0?(Math.random()*6-3):0;if(B.shake>0)B.shake--;
-  const sc=B.type==='giant'?5:4,by=128;
-  c.globalAlpha=B.dead?Math.max(0,B.dead-=.03):(B.type==='phantom'?.7:1);
-  c.translate(Math.round(46+ox-8*sc),Math.round(by-16*sc+Math.sin(t/300)*2));c.scale(sc,sc);
-  foeSpr(c,0,0,B.f.col,t);
-  if(B.type==='eater')R(c,3,11,10,2,'#2a1840');
-  if(B.type==='giant'){R(c,5,8,2,2,B.f.col);R(c,9,8,2,2,B.f.col);R(c,5,9,2,1,'#222');R(c,9,9,2,1,'#222')}
-  if(B.type==='guard')R(c,7,9,2,3,'#ffd36e');
-  if(B.type==='glutton'){R(c,5,8,2,2,'#ffd36e');R(c,9,8,2,2,'#ffd36e')}
-  c.restore();c.globalAlpha=1;
-  if(S.luna){c.save();if(battleUfuruImg.complete&&battleUfuruImg.naturalWidth){c.imageSmoothingEnabled=false;c.drawImage(battleUfuruImg,92,103+Math.round(Math.sin(t/260)*1),29,40)}else{c.translate(80,106);c.scale(2,2);person(c,0,0,3,0,P.luna)}c.restore()}
-  c.save();if(battleSasaImg.complete&&battleSasaImg.naturalWidth){c.imageSmoothingEnabled=false;c.drawImage(battleSasaImg,124,99+Math.round(Math.sin(t/260+1.2)*1),31,44)}else{c.translate(108,100);c.scale(2,2);person(c,0,0,3,0,P.sasa)}c.restore();
-  if(B.flash>0){R(c,0,0,CW,CH,`rgba(255,255,255,${B.flash/10})`);B.flash--}
-  if(fadeA>0)R(c,0,0,CW,CH,`rgba(0,0,0,${fadeA})`);
+  const shadow=(x,y,rx)=>{c.fillStyle='rgba(3,10,14,.5)';c.beginPath();c.ellipse(x,y,rx,rx*.17,0,0,7);c.fill()};
+  // 敵
+  const size=Math.min(47*U,h*.24),ex=fx+25.5*U,ey=h*.595;
+  const bob=Math.sin(t/480)*1.3*U,ox=B.shake>0?(Math.random()-.5)*4*U:0;if(B.shake>0)B.shake--;
+  if(B.dead>0)B.dead=Math.max(.001,B.dead-.03);
+  c.globalAlpha=B.dead>0?B.dead:1;
+  shadow(ex,ey,size*.3);
+  const own=battleImg(`battle/enemy_${B.type}.webp`),x0=ex-size/2+ox,y0=ey-size*1.02+bob;
+  c.imageSmoothingEnabled=false;
+  c.save();c.shadowColor=B.type==='phantom'?'rgba(150,100,255,.85)':B.f.col;c.shadowBlur=4*U;
+  if(own)c.drawImage(own,x0,y0,size,size);
+  else if(B.type==='phantom')c.drawImage(phantomArt||(phantomArt=makePhantom()),x0,y0,size,size);
+  else{c.translate(x0,y0);c.scale(size/16,size/16);foeSpr(c,0,0,B.f.col,t);
+    if(B.type==='eater')R(c,3,11,10,2,'#2a1840');
+    if(B.type==='giant'){R(c,5,8,2,2,B.f.col);R(c,9,8,2,2,B.f.col);R(c,5,9,2,1,'#222');R(c,9,9,2,1,'#222')}
+    if(B.type==='guard')R(c,7,9,2,3,'#ffd36e');
+    if(B.type==='glutton'){R(c,5,8,2,2,'#ffd36e');R(c,9,8,2,2,'#ffd36e')}}
+  c.restore();
+  if(!own&&B.type==='phantom')[[.02,.3,.11,-.45],[.93,.37,.07,.2],[.84,.82,.09,.55],[.0,.68,.035,1],[.86,.14,.035,.3]].forEach(([x,y,s,a],i)=>crystal(c,x0+x*size,y0+y*size+Math.sin(t/420+i*1.7)*U,s*size,a));
+  c.globalAlpha=1;
+  // 味方
+  const hero=(im,cx,fy,wid,ph)=>{if(!im.complete||!im.naturalWidth)return;const hh=wid*im.naturalHeight/im.naturalWidth;shadow(cx,fy,wid*.36);c.imageSmoothingEnabled=false;c.drawImage(im,Math.round(cx-wid/2),Math.round(fy-hh+Math.sin(t/300+ph)*.5*U),wid,hh)};
+  const hw=Math.min(20*U,h*.11);
+  if(S.luna)hero(battleUfuruImg,fx+66*U,h*.59,hw*.82,0);
+  hero(battleSasaImg,fx+85*U,h*.612,hw,1.2);
+  if(B.flash>0){R(c,0,0,w,h,`rgba(255,255,255,${B.flash/10})`);B.flash--}
+  if(fadeA>0)R(c,0,0,w,h,`rgba(0,0,0,${fadeA})`);
 }
 function dmgCalc(s){
   let d=s.pw+S.lv*2+rnd(4);const m=[];
@@ -1534,8 +1695,8 @@ async function battle(type,o={}){
   let res=null;await msg(f.intro,700);
   while(!res){
     bars();$('#blog').textContent='どうする？';
-    const cmds=['魔法','杖でたたく（MP+1）','対話'];if(S.luna)cmds.push('うるふの応援');cmds.push('逃げる');
-    $('#bcmd').classList.add('g2');$('#bcmd').hidden=false;const c=await ch(cmds,'#bcmd');$('#bcmd').hidden=true;$('#bcmd').classList.remove('g2');
+    const cmds=['魔法','祈る（MP+5）','対話'];if(S.luna)cmds.push('うるふの応援');cmds.push('逃げる');
+    $('#bcmd').hidden=false;const c=await ch(cmds,'#bcmd');$('#bcmd').hidden=true;
     const name=cmds[c];let acted=true;
     if(name==='魔法'){
       const list=S.spells.map(k=>SPELLS[k]),ids=[...S.spells];
@@ -1552,8 +1713,8 @@ async function battle(type,o={}){
           else if(s.t==='memo'){B.known=true;await msg('この敵の記憶が流れ込んでくる……',800);await msg(f.story,1800);await msg('弱点を見抜いた。「対話」できるかもしれない。'+f.hint,1700)}
           else if(s.t==='sweet'){S.hp=Math.min(S.mhp,S.hp+12);S.mp=Math.min(S.mmp,S.mp+4);await msg('ぽん、とお菓子が出た。体力と魔力が少し回復した。')}
         }}
-    }else if(name.startsWith('杖')){
-      const d=3+S.lv+rnd(3);B.hp-=d;B.shake=6;sfx('hit');S.mp=Math.min(S.mmp,S.mp+1);await msg(`さーさは杖でこつん。${d}のダメージ。`)
+    }else if(name.startsWith('祈る')){
+      const m=Math.min(5,S.mmp-S.mp);S.mp+=m;sfx('magic');await msg(`さーさは星に祈った。魔力が${m}回復した。`)
     }else if(name==='対話'){
       if(B.known){res='peace';await msg('さーさは武器を下ろして、静かに語りかけた。',900);await msg(f.peace,2000)}
       else{await msg('言葉が届かない。まず、相手のことを知る必要がありそうだ。（記憶の魔法）',1500);acted=false}

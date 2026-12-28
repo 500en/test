@@ -1086,9 +1086,16 @@ $('#dlg').addEventListener('click',()=>{if($('#choice').hidden)press('ok')});
 // ---- audio ----
 const fieldBgm=new Audio('the_view_from_the_high_pass.mp3');
 fieldBgm.loop=true;fieldBgm.preload='auto';fieldBgm.volume=.42;
-function syncFieldBgm(){
-  if(AU.on && mode==='map'){const p=fieldBgm.play();if(p&&p.catch)p.catch(()=>{});}
-  else fieldBgm.pause();
+function syncFieldBgm(restart=false){
+  if(restart){
+    // 1-1へ入り直したときは草原BGMを必ず先頭から再生する。
+    fieldBgm.pause();
+    try{fieldBgm.currentTime=0}catch(e){}
+  }
+  if(AU.on && mode==='map'){
+    const p=fieldBgm.play();
+    if(p&&p.catch)p.catch(()=>{});
+  }else fieldBgm.pause();
 }
 const AU={ctx:null,gain:null,on:true};
 try{AU.on=localStorage.getItem('sasa-snd')!=='0'}catch(e){}
@@ -1317,7 +1324,7 @@ function showTitle(){
 async function startGame(isNew,showMeadowIntro=false){
   closeHome();
   if(isNew)S=newState();
-  $('#title').hidden=true;mode='map';syncFieldBgm();buildArea(S.area);initParts();trail=[{x:S.x,y:S.y,d:S.dir}];player.mv=null;held=[];tapT=null;
+  $('#title').hidden=true;mode='map';syncFieldBgm(showMeadowIntro);buildArea(S.area);initParts();trail=[{x:S.x,y:S.y,d:S.dir}];player.mv=null;held=[];tapT=null;
   // 新規開始時だけでなく、1-1へ入るたびに導入会話を表示する。
   // 会話表示だけを再実行し、取得済み魔法・記憶・アイテム等の進行データは変更しない。
   if(isNew||showMeadowIntro)run(async()=>{

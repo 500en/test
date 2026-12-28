@@ -1627,7 +1627,7 @@ async function startQuest(){
     Object.assign(S,{area:'meadow',x:3,y:7,dir:1,hp:S.mhp||70,mp:S.mmp||35});
     save();fadeA=0;await startGame(false,false);
     // 1-5のボス戦は星屑の魔法の所持条件とは無関係に開始する。
-    const result=await battle('nightwarden');
+    const result=await battle('nightwarden',{directReward:true});
     if(result==='win'){
       S.cleared=S.cleared||{};S.cleared['1-5']=true;
       if(!hasSp('night')){S.spells.push('night');sfx('learn')}
@@ -1635,7 +1635,7 @@ async function startQuest(){
       // ボス撃破後はフィールドへ戻さず、報酬画面を表示する。
       $('#bossRewardSpell').textContent=SPELLS.night.n;
       $('#battle').hidden=true;$('#hud').hidden=true;$('#bossReward').hidden=false;
-      mode='bossReward';
+      mode='bossReward';await fadeTo(0);
     }
     return;
   }
@@ -1952,7 +1952,10 @@ async function battle(type,o={}){
     }
   }
   if(res==='win'||res==='peace')reward(res);
-  $('#bcmd').hidden=true;await fadeTo(1);mode='map';$('#battle').hidden=true;B=null;await fadeTo(0);
+  $('#bcmd').hidden=true;await fadeTo(1);$('#battle').hidden=true;B=null;
+  // 1-5のボス戦はフィールドへ戻さず、報酬画面への切り替えを呼び出し元に任せる。
+  if(o.directReward)return res;
+  mode='map';await fadeTo(0);
   return res;
 }
 </script>

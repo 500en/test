@@ -1028,8 +1028,57 @@ function buildArea(id){
   A.exits.forEach(e=>grid[e.y][e.x]=0);
   buildBg();
 }
+// ---- 星降りの草原の見た目（通れる場所・出口・敵の配置は変えない） ----
+const MEADOW_IMG=Object.fromEntries(Object.entries({stump:'object_01',log:'object_02',sapling:'object_03',pink:'object_07',small:'plant_01',bush:'plant_02',mid:'plant_03',flower:'plant_04',big:'plant_05',leaf:'plant_06'}).map(([k,n])=>{const im=new Image();im.src='meadowfield/'+n+'.webp';return[k,im]}));
+// cx=中央、by=根元のy座標、w=表示幅
+function mSpr(c,k,cx,by,w){const im=MEADOW_IMG[k];if(!im.complete||!im.naturalWidth)return;
+  const h=w*im.naturalHeight/im.naturalWidth;c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+  c.drawImage(im,cx-w/2,by-h,w,h);c.restore()}
+// 壁マスに立てる木や茂み。キャラと前後関係が出るように1本ずつ返す
+function meadowSprites(c){
+  const out=[];
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    if(!grid[y][x])continue;
+    const n=(x*7+y*13)%10,cx=x*T+8,by=y*T+16;
+    const add=(k,w,dx=0,dy=0)=>out.push([y+dy/T,()=>mSpr(c,k,cx+dx,by+dy,w)]);
+    const nearExit=A.exits.some(e=>x===e.x&&Math.abs(y-e.y)<=3);
+    if(y===0){add(n%2?'bush':'flower',20,0,-5);add(n%3?'mid':'big',n%3?24:30,(n%3)-1,1)}
+    else if(y===H-1)add(n%4?'bush':'pink',21,0,1);
+    else if(x===0||x===W-1){
+      if(nearExit)add(n%2?'bush':'flower',18);
+      else add(y%2?'mid':'small',y%2?23:19,x?1:-1,1);
+    }
+    else if(grid[y][x]===2)add(['small','bush','small','flower','bush'][(x+y*2)%5],(x+y*2)%5%2?19:20);
+    else{const[k,w]=[['small',19],['flower',18],['stump',16],['bush',17],['log',22],['pink',18],['sapling',15]][n%7];add(k,w)}
+  }
+  return out;
+}
+// 地面：草むら・小花・出口へ続く小道（どれも歩ける飾り）
+function meadowGround(c){
+  const r=rng(A.seed*31+season()),w=W*T,h=H*T,win=season()===3;
+  const g=groundCols();R(c,0,0,w,h,g[0]);
+  const blob=(x,y,rx,ry,col)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill()};
+  for(let i=0;i<90;i++)blob(r()*w,r()*h,8+r()*20,5+r()*11,i%2?'rgba(255,255,200,.045)':'rgba(0,45,40,.06)');
+  A.exits.forEach(e=>{const ex=(e.x+1)*T,ey=e.y*T+9;
+    for(let x=2*T;x<ex;x+=3){const y=ey+Math.sin((ex-x)/34)*5;
+      blob(x,y,6,5,win?'rgba(150,165,190,.16)':'rgba(196,170,112,.2)');
+      if(r()<.3)blob(x+r()*6-3,y+r()*8-4,1,.7,'rgba(245,230,185,.45)')}});
+  for(let i=0;i<520;i++){const x=r()*w,y=r()*h,col=win?'rgba(120,145,165,.45)':i%3?'rgba(25,95,55,.55)':'rgba(170,225,130,.6)';
+    R(c,x,y,.7,2.4,col);R(c,x-1.3,y+.8,.7,1.6,col);R(c,x+1.3,y+.6,.7,1.8,col)}
+  for(let i=0;i<60;i++){const x=r()*w,y=r()*h,col=['#fff6fb','#ffe08a','#ffb3d4','#bcd4ff'][i%4];
+    for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1]])R(c,x+dx,y+dy,1,1,col);R(c,x,y,1,1,'#f5b942')}
+  for(let i=0;i<22;i++){const x=1+(r()*(W-2)|0),y=1+(r()*(H-2)|0);
+    if(!grid[y][x]&&y!==7)mSpr(c,'leaf',x*T+4+r()*8,y*T+9+r()*6,7+r()*3)}
+  for(let i=0;i<W;i++)for(let j=0;j<H;j++)if(grid[j][i])blob(i*T+8,j*T+14,9,3.5,'rgba(10,45,35,.2)');
+}
 function buildBg(){
-  bg=document.createElement('canvas');bg.width=W*T;bg.height=H*T;const c=bg.getContext('2d');const r=rng(A.seed*7+season());
+  bg=document.createElement('canvas');const q=A.id==='meadow'?3:1;bg.width=W*T*q;bg.height=H*T*q;const c=bg.getContext('2d');c.scale(q,q);const r=rng(A.seed*7+season());
+  if(A.id==='meadow'){
+    meadowGround(c);
+    // 画像の読み込み後に地面の葉を描き直す
+    const leaf=MEADOW_IMG.leaf;if(!leaf.complete)leaf.addEventListener('load',()=>{if(A.id==='meadow')buildBg()},{once:true});
+    return;
+  }
   const g=groundCols();
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
     R(c,x*T,y*T,T,T,g[(x+y)%2]);
@@ -1048,9 +1097,9 @@ function initParts(){const n=A.id==='mountain'||(season()===3&&(A.id==='meadow'|
 const PRT=()=>A.id==='mountain'||season()===3&&(A.id==='meadow'||A.id==='village')?'rgba(255,255,255,.85)':A.id==='forest'||A.id==='graves'||A.id==='ruins'?'rgba(255,224,138,.8)':season()===0?'rgba(255,190,215,.8)':'rgba(255,255,255,.35)';
 let player={px:0,py:0,mv:null},trail=[];
 function draw(t){
-  tNow=t;const c=ctx;camX=Math.max(0,Math.min(W*T-CW,Math.round(player.px+8-CW/2)));c.save();c.translate(-camX,0);c.drawImage(bg,0,0);
+  tNow=t;const c=ctx;camX=Math.max(0,Math.min(W*T-CW,Math.round(player.px+8-CW/2)));c.save();c.translate(-camX,0);c.drawImage(bg,0,0,W*T,H*T);
   if(S.flags.seed!==undefined&&A.id==='village'&&S.months-S.flags.seed>=6){[[4,12],[5,12],[6,12],[5,11]].forEach(([x,y],i)=>{R(c,x*T+7,y*T+8,2,6,'#4a9a52');R(c,x*T+4,y*T+4,8,5,['#ff9ecb','#fff6fb','#ffd36e','#ff9ecb'][i]);R(c,x*T+7,y*T+6,2,2,'#ffd36e')})}
-  const list=[];
+  const list=A.id==='meadow'?meadowSprites(c):[];
   (A.objs||[]).forEach(o=>list.push([o.y,()=>objSpr(c,o,t)]));
   foeVis().forEach(f=>list.push([f.y,()=>fieldFoe(c,f,t)]));
   npcVis().forEach(n=>list.push([n.y,()=>person(c,n.x*T,n.y*T,2,0,P_OF(n))]));

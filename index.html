@@ -946,6 +946,14 @@ function foeSpr(c,x,y,col,t){
   R(c,x+3,y+7+b,10,7,col);R(c,x+5,y+5+b,6,3,col);R(c,x+4,y+13+b,2,1,col);R(c,x+10,y+13+b,2,1,col);
   R(c,x+5,y+8+b,2,2,'#fff');R(c,x+9,y+8+b,2,2,'#fff');R(c,x+6,y+9+b,1,1,'#c00');R(c,x+10,y+9+b,1,1,'#c00');
 }
+// フィールドの敵：enemies の画像があれば表示、無ければドット絵
+function fieldFoe(c,f,t){
+  const im=enemyImg(f.type),x=f.x*T,y=f.y*T;
+  if(!im){foeSpr(c,x,y,FOES[f.type].col,t);return}
+  const b=Math.round(Math.sin(t/260));
+  R(c,x+3,y+14,10,2,'rgba(0,0,0,.25)');
+  c.save();c.imageSmoothingEnabled=true;c.drawImage(im,x-3,y-7+b,22,22);c.restore();
+}
 function objSpr(c,o,t){
   const x=o.x*T,y=o.y*T,k=o.kind,tw=Math.sin(t/220+o.x)>.3;
   const sp=()=>{if(tw){R(c,x+11,y+1,1,3,'#ffd36e');R(c,x+10,y+2,3,1,'#ffd36e')}};
@@ -1015,7 +1023,7 @@ function draw(t){
   if(S.flags.seed!==undefined&&A.id==='village'&&S.months-S.flags.seed>=6){[[4,12],[5,12],[6,12],[5,11]].forEach(([x,y],i)=>{R(c,x*T+7,y*T+8,2,6,'#4a9a52');R(c,x*T+4,y*T+4,8,5,['#ff9ecb','#fff6fb','#ffd36e','#ff9ecb'][i]);R(c,x*T+7,y*T+6,2,2,'#ffd36e')})}
   const list=[];
   (A.objs||[]).forEach(o=>list.push([o.y,()=>objSpr(c,o,t)]));
-  foeVis().forEach(f=>list.push([f.y,()=>foeSpr(c,f.x*T,f.y*T,FOES[f.type].col,t)]));
+  foeVis().forEach(f=>list.push([f.y,()=>fieldFoe(c,f,t)]));
   npcVis().forEach(n=>list.push([n.y,()=>person(c,n.x*T,n.y*T,2,0,P_OF(n))]));
   if(S.luna&&trail.length){const l=trail[trail.length-1];list.push([l.y-.1,()=>person(c,l.x*T,l.y*T,l.d,0,P.luna)])}
   const f=player.mv?Math.floor(player.mv.t*2)%2:0;
@@ -1543,13 +1551,16 @@ function bars(){
 async function msg(t,ms=850){$('#blog').textContent=t;bars();await wait(ms)}
 
 // ★画像の差し替え：battle フォルダに置くと、下の手描きの代わりに表示されます（無ければ手描き）
-//   battle/bg.webp（背景・縦長）、battle/enemy_phantom.webp などの敵（透過・正方形）
+//   battle/bg.webp（背景・縦長）
+//   敵は enemies フォルダに「敵の種類.webp」で置く（透過・正方形）例：enemies/phantom.webp
 const battleImgs={};
 function battleImg(u){
   let im=battleImgs[u];
   if(!im){im=battleImgs[u]=new Image();im.src=u}
   return im.complete&&im.naturalWidth?im:null;
 }
+const enemyImg=type=>battleImg(`enemies/${type}.webp`);
+enemyImg('phantom'); // 画像がある敵は先読み
 const mkCanvas=(w,h)=>{const k=document.createElement('canvas');k.width=w;k.height=h;return k};
 
 // 夜空と草原の背景（画面サイズが変わったときだけ描き直す）
@@ -1660,10 +1671,10 @@ function drawBattle(t){
   if(B.dead>0)B.dead=Math.max(.001,B.dead-.03);
   c.globalAlpha=B.dead>0?B.dead:1;
   shadow(ex,ey,size*.3);
-  const own=battleImg(`battle/enemy_${B.type}.webp`),x0=ex-size/2+ox,y0=ey-size*1.02+bob;
+  const own=enemyImg(B.type),x0=ex-size/2+ox,y0=ey-size*1.02+bob;
   c.imageSmoothingEnabled=false;
   c.save();c.shadowColor=B.type==='phantom'?'rgba(150,100,255,.85)':B.f.col;c.shadowBlur=4*U;
-  if(own)c.drawImage(own,x0,y0,size,size);
+  if(own){c.imageSmoothingEnabled=true;c.drawImage(own,x0,y0,size,size)}
   else if(B.type==='phantom')c.drawImage(phantomArt||(phantomArt=makePhantom()),x0,y0,size,size);
   else{c.translate(x0,y0);c.scale(size/16,size/16);foeSpr(c,0,0,B.f.col,t);
     if(B.type==='eater')R(c,3,11,10,2,'#2a1840');

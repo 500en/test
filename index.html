@@ -701,7 +701,10 @@ meadow:{name:'星降りの草原',seed:11,dens:.05,g:['#3f8f5a','#46995f'],deco:
   {x:4,y:10,kind:'lamp',use:async()=>{await say('','星の灯がやさしく揺れている。ここで休むことができる。');await restAt()}},
   {x:9,y:9,kind:'sign',use:async()=>{await say('立て札','→ 忘れられた村')}}
  ],
- foes:[{id:'m_ph',x:15,y:4,type:'phantom',mul:.6}]},
+ foes:[
+  // 東の出口への正面ルートを一体でふさぐ。
+  {id:'m_eater',x:19,y:7,type:'eater',mul:.65}
+ ]},
 village:{name:'忘れられた村',seed:22,dens:.04,g:['#6b8f52','#729858'],deco:'bush',path:1,
  blocks:[[2,2,4,3,'house'],[14,2,4,3,'house'],[15,10,4,3,'house']],
  exits:[{x:0,y:7,to:'meadow',tx:20,ty:7},{x:21,y:7,to:'library',tx:1,ty:7}],

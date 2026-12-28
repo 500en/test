@@ -1058,7 +1058,6 @@ function meadowGround(c){
   const r=rng(A.seed*31+season()),w=W*T,h=H*T,win=season()===3;
   const g=groundCols();R(c,0,0,w,h,g[0]);
   const blob=(x,y,rx,ry,col)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill()};
-  for(let i=0;i<90;i++)blob(r()*w,r()*h,8+r()*20,5+r()*11,i%2?'rgba(255,255,200,.045)':'rgba(0,45,40,.06)');
   A.exits.forEach(e=>{const ex=(e.x+1)*T,ey=e.y*T+9;
     for(let x=2*T;x<ex;x+=3){const y=ey+Math.sin((ex-x)/34)*5;
       blob(x,y,6,5,win?'rgba(150,165,190,.16)':'rgba(196,170,112,.2)');

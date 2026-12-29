@@ -1529,9 +1529,9 @@ const QUEST_CHAPTER={
   // x,y：地図内の位置（%） / tag：'new'・'clear'・'' / boss：true でボス表示
   quests:[
     {id:'1-1',name:'星降りの草原',desc:'草原を歩いて、東の出口を目指そう。',icon:'quest/node_1-1.webp',x:13,y:29,tag:'new',enemies:[],rewards:[]},
-    {id:'1-2',name:'クエスト名未定',desc:'クエストは準備中です。',icon:'quest/node_1-234.webp',x:31,y:44,tag:'',enemies:[],rewards:[]},
-    {id:'1-3',name:'クエスト名未定',desc:'クエストは準備中です。',icon:'quest/node_1-234.webp',x:50,y:6,tag:'',enemies:[],rewards:[]},
-    {id:'1-4',name:'クエスト名未定',desc:'クエストは準備中です。',icon:'quest/node_1-234.webp',x:69,y:31,tag:'',enemies:[],rewards:[]},
+    {id:'1-2',name:'草原のモンスター討伐',desc:'探索なし。雑魚モンスターとの3連戦に挑戦しよう。',icon:'quest/node_1-234.webp',x:31,y:44,tag:'',enemies:['phantom','glutton','phantom'],rewards:[]},
+    {id:'1-3',name:'星影のモンスター討伐',desc:'探索なし。手強くなった雑魚モンスターとの3連戦。',icon:'quest/node_1-234.webp',x:50,y:6,tag:'',enemies:['glutton','phantom','glutton'],rewards:[]},
+    {id:'1-4',name:'月明かりのモンスター討伐',desc:'探索なし。強敵の雑魚モンスターが待ち受ける3連戦。',icon:'quest/node_1-234.webp',x:69,y:31,tag:'',enemies:['phantom','glutton','eater'],rewards:[]},
     {id:'1-5',name:'星喰いの番人',desc:'ダンジョン探索なし。開始するとすぐにボス「星喰いの番人」との戦闘が始まる。',icon:'quest/node_1-5.webp',x:86,y:44,tag:'',boss:true,enemies:[],rewards:[]}
   ],
   nav:[
@@ -1562,7 +1562,7 @@ const HERO_SVG=`<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" 
 <path fill="#1d3550" d="M0 160Q90 125 190 158T400 150V200H0Z"/>
 <path fill="none" stroke="#bfe8ff" stroke-width="5" opacity=".6" d="M185 200Q150 178 210 170T295 148"/></svg>`;
 // 解放判定：最初のステージは常に選べる。以降は1つ前をクリアすると解放
-const isUnlocked=(i,done)=>i===0||(i===4?!!done['1-1']:!!done[QUEST_CHAPTER.quests[i-1].id]);
+const isUnlocked=(i,done)=>i===0||(i>0&&i<QUEST_CHAPTER.quests.length&&!!done?.[QUEST_CHAPTER.quests[i-1].id]);
 const clearedQuests=()=>(load()||{}).cleared||{};
 function selectQuest(i){
   if(!isUnlocked(i,clearedQuests())){toast(`Quest ${QUEST_CHAPTER.quests[i-1].id} をクリアすると解放されます`);return}
@@ -1608,8 +1608,17 @@ $('#quest').addEventListener('click',e=>{
 // セーブデータの取得状況は保持し、取得済みの魔法・記憶・敵撃破状態を初期化しない。
 async function startQuest(){
   if(busy)return;
+  // 開始ボタン経由でも必ず直前クエストのクリア状況を検証する。
+  // ロック中のクエストが選択状態・古い画面・直接操作から開始されることを防ぐ。
+  const done=clearedQuests();
+  if(!isUnlocked(questSel,done)){
+    const previous=QUEST_CHAPTER.quests[questSel-1];
+    toast(`Quest ${previous?.id||'前のクエスト'} をクリアすると解放されます`);
+    renderQuest();
+    return;
+  }
   const questId=QUEST_CHAPTER.quests[questSel].id;
-  if(!['1-1','1-5'].includes(questId)){toast('準備中です');return}
+  if(!['1-1','1-2','1-3','1-4','1-5'].includes(questId)){toast('準備中です');return}
   const saved=load();
   S=saved||newState();
   // 古いセーブデータにも対応し、所持状況の配列・フラグを安全に補完する。
@@ -1622,7 +1631,42 @@ async function startQuest(){
   S.luna=!!S.luna;
   // 旧セーブで初期所持扱いだった星屑の魔法は、新しい取得条件に合わせて未取得へ戻す。
   if(!S.flags.starStone)S.spells=S.spells.filter(id=>id!=='star');
-  // 1-5は探索マップを経由せず、クエスト開始直後にボス戦へ。
+  // 1-2〜1-4は雑魚モンスター3連戦、1-5はボス単独戦。
+  const directBattles={
+    '1-2':['phantom','glutton','phantom'],
+    '1-3':['glutton','phantom','glutton'],
+    '1-4':['phantom','glutton','eater'],
+    '1-5':['nightwarden']
+  };
+  if(directBattles[questId]){
+    Object.assign(S,{area:'meadow',x:3,y:7,dir:1,hp:S.mhp||70,mp:S.mmp||35});
+    save();fadeA=0;await startGame(false,false);
+    const waves=directBattles[questId];let result='win';
+    for(let i=0;i<waves.length;i++){
+      $('#battle').hidden=false;
+      result=await battle(waves[i],{directReward:true,keepBattle:i<waves.length-1});
+      if(result!=='win')break;
+      if(i<waves.length-1)await msg(`第${i+1}戦突破！ 続けて次のモンスターが現れた！`,900);
+    }
+    if(result==='win'){
+      S.cleared=S.cleared||{};S.cleared[questId]=true;
+      if(questId==='1-5'&&!hasSp('night')){S.spells.push('night');sfx('learn')}
+      save();
+      const foes=waves.map(id=>FOES[id].n);
+      $('#bossReward .reward-kicker').textContent=`QUEST ${questId}　CLEAR`;
+      $('#bossReward h2').textContent='戦闘勝利！';
+      $('#bossReward .reward-card>p').innerHTML=questId==='1-5'?`${foes[0]}を打ち破った！<br>さーさは一歩、冒険を進めた。`:`雑魚モンスター3体を連続で撃破！<br>${foes.join(' → ')} の連戦を勝ち抜いた！`;
+      const spellBox=$('#bossReward .reward-spell');
+      spellBox.hidden=questId!=='1-5';
+      if(questId==='1-5')$('#bossRewardSpell').textContent=SPELLS.night.n;
+      $('#bossReward .reward-card>p:last-of-type').textContent=questId==='1-5'?'この勝利を胸に、次の冒険へ進もう。':'3連戦を見事突破した！ クエスト選択画面に戻ろう。';
+      $('#battle').hidden=true;$('#hud').hidden=true;$('#bossReward').hidden=false;
+      mode='bossReward';await fadeTo(0);
+    }else{
+      $('#battle').hidden=true;$('#hud').hidden=true;mode='quest';renderQuest();$('#quest').hidden=false;
+    }
+    return;
+  }
   if(questId==='1-5'){
     Object.assign(S,{area:'meadow',x:3,y:7,dir:1,hp:S.mhp||70,mp:S.mmp||35});
     save();fadeA=0;await startGame(false,false);
@@ -1664,7 +1708,7 @@ $('#qback').onclick=backToQuest;
 $('#bossRewardBack').onclick=()=>{
   if(mode!=='bossReward')return;
   $('#bossReward').hidden=true;$('#battle').hidden=true;$('#hud').hidden=true;
-  mode='quest';questSel=4;renderQuest();$('#quest').hidden=false;
+  mode='quest';renderQuest();$('#quest').hidden=false;
 };
 $('#htap').onclick=tapSasa;
 $('#hgo').onclick=openQuest;
@@ -1952,8 +1996,8 @@ async function battle(type,o={}){
     }
   }
   if(res==='win'||res==='peace')reward(res);
-  $('#bcmd').hidden=true;await fadeTo(1);$('#battle').hidden=true;B=null;
-  // 1-5のボス戦はフィールドへ戻さず、報酬画面への切り替えを呼び出し元に任せる。
+  $('#bcmd').hidden=true;await fadeTo(1);if(!o.keepBattle)$('#battle').hidden=true;B=null;
+  // 連戦・報酬画面への切り替えは呼び出し元に任せる。
   if(o.directReward)return res;
   mode='map';await fadeTo(0);
   return res;

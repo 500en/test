@@ -1515,13 +1515,22 @@ const STORY={
   graves:{chapter:'第5章',img:'story_graves.webp'},
   ruins:{chapter:'最終章',img:'story_ruins.webp'}
 };
+function latestUnlockedStoryChapter(){
+  // 序章を未クリアなら序章、クリア済みなら解放済みの第1章を表示する。
+  const saved=load();
+  return saved?.flags?.prologueCleared ? CHAPTER1 : PROLOGUE_CHAPTER;
+}
 function refreshStory(){
+  const chapter=latestUnlockedStoryChapter();
+  const isPrologue=chapter===PROLOGUE_CHAPTER;
   const st=STORY.meadow;
-  // メインストーリーカードは常に物語の最初「序章」を案内する。
-  $('#sbg').style.backgroundImage=`url("${st.img}"),url("${STORY_DEFAULT_IMG}"),linear-gradient(#6f97b8,#a9c3c9 45%,#f4efe2 75%)`;
-  $('#sch').textContent='PROLOGUE';
-  $('#sname').textContent='序章';
-  $('#sgo').textContent='物語をはじめる';
+  // カードには、現在のセーブデータで解放されている最新の章を表示する。
+  $('#sbg').style.backgroundImage=isPrologue
+    ? `url("${STORY_DEFAULT_IMG}"),linear-gradient(#6f97b8,#a9c3c9 45%,#f4efe2 75%)`
+    : `url("${st.img}"),url("${STORY_DEFAULT_IMG}"),linear-gradient(#6f97b8,#a9c3c9 45%,#f4efe2 75%)`;
+  $('#sch').textContent=isPrologue?'PROLOGUE':`CHAPTER ${String(chapter.no).padStart(2,'0')}`;
+  $('#sname').textContent=chapter.title;
+  $('#sgo').textContent=isPrologue?'物語をはじめる':'物語の続きを見る';
 }
 let homeTimers=[],blinkT=0,talkT=0,hideT=0,lineNo=0,homeVoice=null;
 ['home_bg.webp','home_sasa.webp'].forEach(u=>{new Image().src=u});
@@ -1982,7 +1991,7 @@ $('#bossRewardBack').onclick=()=>{
   mode='quest';renderQuest();$('#quest').hidden=false;
 };
 $('#htap').onclick=tapSasa;
-$('#hgo').onclick=()=>{QUEST_CHAPTER=PROLOGUE_CHAPTER;questSel=0;openQuest()};
+$('#hgo').onclick=()=>{QUEST_CHAPTER=latestUnlockedStoryChapter();questSel=0;openQuest()};
 $('#htitle').onclick=()=>{if(!busy)showTitle()};
 $('#hnew').onclick=()=>{if(!busy){localStorage.removeItem(SK);S=newState();$('#how').hidden=true;questSel=0;fadeA=0;showTitle()}};
 $('#btnHome').onclick=()=>{if(mode==='map'&&!busy){save();showHome()}};

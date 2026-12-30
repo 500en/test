@@ -1970,7 +1970,7 @@ async function battle(type,o={}){
   let res=null;await msg(f.intro,700);
   while(!res){
     bars();$('#blog').textContent='どうする？';
-    const cmds=['魔法','祈る（MP+5）','対話'];if(S.luna)cmds.push('うるふの応援');cmds.push('逃げる');
+    const cmds=['魔法','祈る（MP+20）','対話'];if(S.luna)cmds.push('うるふの応援');cmds.push('逃げる');
     $('#bcmd').hidden=false;const c=await ch(cmds,'#bcmd');$('#bcmd').hidden=true;
     const name=cmds[c];let acted=true;
     if(name==='魔法'){
@@ -1989,7 +1989,7 @@ async function battle(type,o={}){
           else if(s.t==='sweet'){S.hp=Math.min(S.mhp,S.hp+12);S.mp=Math.min(S.mmp,S.mp+4);await msg('ぽん、とお菓子が出た。体力と魔力が少し回復した。')}
         }}
     }else if(name.startsWith('祈る')){
-      const m=Math.min(5,S.mmp-S.mp);S.mp+=m;sfx('magic');await msg(`さーさは星に祈った。魔力が${m}回復した。`)
+      const m=Math.min(20,S.mmp-S.mp);S.mp+=m;sfx('magic');await msg(`さーさは星に祈った。魔力が${m}回復した。`)
     }else if(name==='対話'){
       if(B.known){res='peace';await msg('さーさは武器を下ろして、静かに語りかけた。',900);await msg(f.peace,2000)}
       else{await msg('言葉が届かない。まず、相手のことを知る必要がありそうだ。（記憶の魔法）',1500);acted=false}

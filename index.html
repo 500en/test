@@ -1470,9 +1470,6 @@ function realWorldSeason(){
 function homeLines(){
   const a=['今日も、いい風。','知らない魔法、どこかに落ちてないかな。','ひと休みしたら、また歩こうか。',
     ['春の風は、お花の匂いがするね。','夏の夜は、星がよく見えるよ。','秋は、お菓子がおいしい季節。','寒いね。あったかいお茶を淹れようか。'][realWorldSeason()]];
-  if(hasSp('sweet'))a.push('お菓子、食べる？ 魔法で出せるよ。');
-  if(S.gran.length)a.push('……思い出って、ふいに戻ってくるんだね。');
-  if(S.luna)a.push('うるふ、また魔法の練習してるかな。');
   return a;
 }
 function tapSasa(){

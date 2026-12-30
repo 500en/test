@@ -1635,8 +1635,17 @@ async function renderQuest(){
   el.replaceChildren(...staging.childNodes);
   el.hidden=false;
 }
+// クエスト選択画面へ戻るたび、HP・MPを最大値まで回復する。
+// レベル・所持魔法・クリア状況など、HP/MP以外のセーブ内容は変更しない。
+function restoreQuestStatus(){
+  if(!S)return;
+  S.hp=S.mhp;
+  S.mp=S.mmp;
+  save();
+}
 async function openQuest(){
   if(mode!=='home'||busy)return;
+  restoreQuestStatus();
   // クエスト画面の画像を先読みしている間は待機画面を残し、黒い空白を見せない。
   homeTimers.forEach(clearTimeout);homeTimers=[];stopHomeVoice();
   mode='quest';sfx('magic');
@@ -1717,6 +1726,7 @@ async function startQuest(){
       $('#battle').hidden=true;$('#hud').hidden=true;$('#bossReward').hidden=false;
       mode='bossReward';await fadeTo(0);
     }else{
+      restoreQuestStatus();
       $('#battle').hidden=true;$('#hud').hidden=true;mode='quest';renderQuest();$('#quest').hidden=false;
     }
     return;
@@ -1761,6 +1771,7 @@ function backToQuest(){
 $('#qback').onclick=backToQuest;
 $('#bossRewardBack').onclick=()=>{
   if(mode!=='bossReward')return;
+  restoreQuestStatus();
   $('#bossReward').hidden=true;$('#battle').hidden=true;$('#hud').hidden=true;
   mode='quest';renderQuest();$('#quest').hidden=false;
 };

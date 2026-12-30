@@ -1543,16 +1543,30 @@ const QUEST_CHAPTER={
   ]
 };
 let questSel=0;
-// 画像があれば差し込む（data-img を持つ要素が対象）
-const imgCache={};
+// クエスト画面の画像を先読みし、すべての読み込み判定が終わるまで完成画面を表示しない。
+// 成功・失敗どちらも完了として扱い、画像がない場合に画面が永久に隠れないようにする。
+const imgCache=new Map();
 function applyImages(root){
-  root.querySelectorAll('[data-img]').forEach(el=>{
-    const u=el.dataset.img;if(!u)return;
-    const set=()=>{el.style.setProperty('--img',`url("${new URL(u,location.href).href}")`);el.classList.add('img')};
-    if(imgCache[u]===true)return set();
-    if(imgCache[u]===false)return;
-    const im=new Image();im.onload=()=>{imgCache[u]=true;set()};im.onerror=()=>{imgCache[u]=false};im.src=u;
+  const jobs=[...root.querySelectorAll('[data-img]')].map(el=>{
+    const u=el.dataset.img;if(!u)return Promise.resolve();
+    let job=imgCache.get(u);
+    if(!job){
+      job=new Promise(resolve=>{
+        const im=new Image();
+        im.onload=()=>resolve(true);
+        im.onerror=()=>resolve(false);
+        im.src=new URL(u,location.href).href;
+      });
+      imgCache.set(u,job);
+    }
+    return job.then(ok=>{
+      if(ok){
+        el.style.setProperty('--img',`url("${new URL(u,location.href).href}")`);
+        el.classList.add('img');
+      }
+    });
   });
+  return Promise.all(jobs);
 }
 const HERO_SVG=`<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
 <g fill="#fff"><circle cx="30" cy="24" r="1.5"/><circle cx="92" cy="52" r="1"/><circle cx="150" cy="18" r="1.8"/><circle cx="230" cy="40" r="1"/><circle cx="300" cy="16" r="1.4"/><circle cx="365" cy="62" r="1.7"/><circle cx="200" cy="72" r="1"/></g>

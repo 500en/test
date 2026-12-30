@@ -2025,9 +2025,19 @@ function battleImg(u){
   if(!im){im=battleImgs[u]=new Image();im.src=u}
   return im.complete&&im.naturalWidth?im:null;
 }
-const ENEMY_IMAGE_FILES={glutton:'hanakui01.webp',eater:'kodai01.webp',nightwarden:'sougenboss.webp'};
+const ENEMY_IMAGE_FILES={phantom:'phantomleft.webp',glutton:'hanakui01.webp',eater:'kodai01.webp',guard:'guard.webp',giant:'giant.webp',nightwarden:'sougenboss.webp'};
 const enemyImg=type=>battleImg(`enemies/${ENEMY_IMAGE_FILES[type]||type+'.webp'}`);
-enemyImg('phantom');enemyImg('glutton');enemyImg('eater'); // 画像がある敵は先読み
+['phantom','glutton','eater','guard','giant','nightwarden'].forEach(enemyImg); // 全クエストの敵画像を先読み
+async function waitEnemyImage(type){
+  const src=`enemies/${ENEMY_IMAGE_FILES[type]||type+'.webp'}`;
+  let im=battleImgs[src];
+  if(!im){im=new Image();battleImgs[src]=im;im.src=src}
+  if(im.complete)return im.naturalWidth>0;
+  return await new Promise(resolve=>{
+    im.addEventListener('load',()=>resolve(im.naturalWidth>0),{once:true});
+    im.addEventListener('error',()=>resolve(false),{once:true});
+  });
+}
 
 // ---- 魔法エフェクト ----
 // magic/effect フォルダの画像を使う。増やすときは「魔法のID: 'magic/effect/ファイル名'」を追加する。
@@ -2201,15 +2211,9 @@ function drawBattle(t){
   const own=enemyImg(B.type),x0=ex-size/2+ox,y0=ey-size*1.02+bob;
   c.imageSmoothingEnabled=false;
   c.save();c.shadowColor=B.type==='phantom'?'rgba(150,100,255,.85)':B.f.col;c.shadowBlur=4*U;
+  // 敵は必ず専用画像で表示。読み込み前・失敗時に旧ドット絵へ戻さない。
   if(own){c.imageSmoothingEnabled=true;c.drawImage(own,x0,y0,size,size)}
-  else if(B.type==='phantom')c.drawImage(phantomArt||(phantomArt=makePhantom()),x0,y0,size,size);
-  else{c.translate(x0,y0);c.scale(size/16,size/16);foeSpr(c,0,0,B.f.col,t);
-    if(B.type==='eater')R(c,3,11,10,2,'#2a1840');
-    if(B.type==='giant'){R(c,5,8,2,2,B.f.col);R(c,9,8,2,2,B.f.col);R(c,5,9,2,1,'#222');R(c,9,9,2,1,'#222')}
-    if(B.type==='guard')R(c,7,9,2,3,'#ffd36e');
-    if(B.type==='glutton'){R(c,5,8,2,2,'#ffd36e');R(c,9,8,2,2,'#ffd36e')}}
   c.restore();
-  if(!own&&B.type==='phantom')[[.02,.3,.11,-.45],[.93,.37,.07,.2],[.84,.82,.09,.55],[.0,.68,.035,1],[.86,.14,.035,.3]].forEach(([x,y,s,a],i)=>crystal(c,x0+x*size,y0+y*size+Math.sin(t/420+i*1.7)*U,s*size,a));
   c.globalAlpha=1;
   drawMagicFx(c,t,true,ex,ey,size);
   // 味方
@@ -2229,6 +2233,8 @@ function dmgCalc(s){
   return[Math.max(1,Math.round(d)),m];
 }
 async function battle(type,o={}){
+  // 各敵の専用画像を読み込んでから戦闘画面へ。初期の仮グラフィックは使用しない。
+  await waitEnemyImage(type);
   const f=FOES[type];B={type,f,mhp:Math.round(f.hp*(o.mul||1)),known:false,stun:0,cheer:false,turn:0,shake:0,flash:0,dead:0};B.hp=B.mhp;
   mode='battle';$('#battle').hidden=false;$('#hud').hidden=true;$('#blog').textContent='';
   await fadeTo(1);await fadeTo(0);

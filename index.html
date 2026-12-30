@@ -475,6 +475,8 @@ body{
   letter-spacing:.18em;
 }
 #prologueRoll .roll-end{margin-top:2.8em;color:#ffe2a1}
+#prologueNext{position:absolute;z-index:5;right:max(4%,env(safe-area-inset-right,0px));bottom:max(4%,env(safe-area-inset-bottom,0px));min-width:7.5em;padding:.65em 1.25em;border:2px solid #ffe7ae;border-radius:999px;background:linear-gradient(180deg,#ffe9ad,#d9a84f);color:#342047;font:700 1rem var(--ui);letter-spacing:.08em;box-shadow:0 3px 16px #0008;cursor:pointer;touch-action:manipulation}
+#prologueNext:active{transform:translateY(1px);filter:brightness(1.08)}
 @keyframes prologueTextRoll{
   from{transform:translate3d(0,0,0)}
   to{transform:translate3d(0,-190%,0)}
@@ -594,6 +596,7 @@ body{
 <div id="prologueRoll" hidden aria-label="序章の物語">
   <div class="roll-vignette"></div>
   <div class="roll-content" id="prologueRollContent"></div>
+  <button type="button" id="prologueNext">次へ ▶</button>
 </div>
 <div id="bossReward" hidden role="dialog" aria-modal="true" aria-label="戦闘勝利報酬"><div class="reward-card"><div class="reward-kicker">QUEST 1-5　BOSS CLEAR</div><h2>戦闘勝利！</h2><p>星喰いの番人を打ち破った！<br>解き放たれた星の力が、さーさの新たな魔法となった。</p><div class="reward-spell">✨ 新しく覚えた魔法<strong id="bossRewardSpell">夜空の魔法</strong><span>夜の星々を呼び、闇を照らす魔法。</span></div><p>この勝利を胸に、次の冒険へ進もう。</p><button type="button" id="bossRewardBack">クエスト選択画面に戻る</button></div></div><div id="qclear" hidden role="dialog" aria-modal="true" aria-label="クエストクリア"><small>Quest 1-1　星降りの草原</small><h2>QUEST CLEAR!</h2><button type="button" class="big" id="qback">クエスト選択に戻る</button></div>
 <div id="how" hidden role="dialog" aria-modal="true" aria-label="メニュー"><div class="ctabs"><button type="button" data-tab="how">あそびかた</button><button type="button" data-tab="title">タイトルへ</button><button type="button" data-tab="new" id="tabNew">はじめから</button></div><div class="hb" data-pane="how"><div><h4>▶ 移動と調べる（スマホ・タブレット）</h4><ul><li>地面をタップ：その場所まで歩きます。指を置いたままにすると追いかけます</li><li>人や物をタップ：近づいて、話したり調べたりします</li><li>敵をタップ：近づいて戦闘が始まります</li><li>会話中は画面をタップで次へ。選択肢はタップで決定</li></ul></div><div><h4>▶ メニュー</h4><ul><li>右上の「メニュー」で、魔法・思い出・旅の記録を見られます</li><li>「魔法」タブで「お菓子の魔法」を覚えていれば、タップして回復できます</li><li>右上の「♪」で音のON/OFF</li></ul></div><div><h4>▶ 戦闘</h4><ul><li>コマンドをタップして選びます（魔法・祈る・対話・逃げる）</li><li>「記憶の魔法」で相手を知ると、「対話」で戦わずに解決できることがあります</li></ul></div><div><h4>▶ パソコン</h4><ul><li>移動：<kbd>↑↓←→</kbd> / <kbd>WASD</kbd>　クリックはタップと同じ</li><li>調べる・決定：<kbd>Z</kbd> / <kbd>Enter</kbd> / <kbd>Space</kbd></li><li>メニュー・戻る：<kbd>X</kbd> / <kbd>M</kbd> / <kbd>Esc</kbd></li></ul></div><p style="font-size:.9em">旅の記録は自動で保存されます。クエスト1-1は草原の入口から始まります。</p></div><div class="hb cpane" data-pane="title" hidden><p>タイトル画面に戻ります。旅の記録は残ります。</p><button type="button" class="big" id="htitle">タイトルへ戻る</button></div><div class="hb cpane" data-pane="new" hidden><p>はじめから旅に出ると、<br>今の記録は上書きされます。</p><button type="button" class="big" id="hnew">はじめから旅に出る</button></div><button type="button" class="big" id="howx">とじる</button></div>
@@ -1818,11 +1821,21 @@ async function playPrologueRoll(){
     content.style.animation='none';
     void content.offsetHeight;
     content.style.animation='';
+    const nextButton=$('#prologueNext');
+    nextButton.textContent=PROLOGUE_STORY_SCENES.indexOf(scene)===PROLOGUE_STORY_SCENES.length-1?'物語を終える ▶':'次へ ▶';
     await new Promise(resolve=>{
       let finished=false;
-      const done=()=>{if(finished)return;finished=true;content.removeEventListener('animationend',onEnd);resolve()};
+      const done=()=>{
+        if(finished)return;
+        finished=true;
+        content.removeEventListener('animationend',onEnd);
+        nextButton.removeEventListener('click',onNext);
+        resolve();
+      };
       const onEnd=e=>{if(e.target===content&&e.animationName==='prologueTextRoll')done()};
+      const onNext=()=>done();
       content.addEventListener('animationend',onEnd);
+      nextButton.addEventListener('click',onNext);
       // Safari等でanimationendが発火しない場合の保険。
       setTimeout(done,51000);
     });

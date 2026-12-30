@@ -1636,6 +1636,18 @@ const CHAPTER1={
     {key:'shop',label:'ショップ',mark:'⚖',icon:'quest/nav_shop.webp'}
   ]
 };
+// 第1章のクエスト画面構成をそのまま複製し、章タイトルのみ変更。
+const STORY_CHAPTERS=[
+  CHAPTER1,
+  ...[
+    '忘れられた村',
+    '古びた図書館',
+    '時の山',
+    '静かな森',
+    '星眠る墓地',
+    '忘却の遺跡'
+  ].map((title,i)=>({...CHAPTER1,no:i+2,title}))
+];
 const PROLOGUE_CHAPTER={
   no:0,title:'序章',
   background:'quest/ch1_bg.webp',hero:'quest/ch1_hero.webp',
@@ -1697,7 +1709,7 @@ async function renderQuest(){
   const path='M'+C.quests.map(p=>`${p.x} ${p.y+17}`).join(' L');
   staging.innerHTML=`<div class="qbg" data-img="${C.background}"></div><div class="qcol">
   <header class="qhead"><small>${C===PROLOGUE_CHAPTER?'PROLOGUE':'CHAPTER '+String(C.no).padStart(2,'0')}</small><h2>${C.title}</h2></header>
-  <div class="qchapterbar"><button type="button" data-act="chapters">☷ チャプターリスト</button></div><div class="qchapterlist" id="qchapterlist" hidden><button type="button" data-chapter="prologue" class="${(load()||{}).flags?.prologueCleared?'':'locked'}${C===PROLOGUE_CHAPTER?' current':''}">序章 <small>はじまりの旅 ${(load()||{}).flags?.prologueCleared?'・CLEAR':'・未クリア'}${C===PROLOGUE_CHAPTER?'・現在のチャプター':''}</small></button><button type="button" data-chapter="1" class="${C===CHAPTER1?'current':''}">第1章 星降りの草原 <small>${C===CHAPTER1?'現在のチャプター':'チャプターを選択'}</small></button></div>
+  <div class="qchapterbar"><button type="button" data-act="chapters">☷ チャプターリスト</button></div><div class="qchapterlist" id="qchapterlist" hidden><button type="button" data-chapter="prologue" class="${(load()||{}).flags?.prologueCleared?'':'locked'}${C===PROLOGUE_CHAPTER?' current':''}">序章 <small>はじまりの旅 ${(load()||{}).flags?.prologueCleared?'・CLEAR':'・未クリア'}${C===PROLOGUE_CHAPTER?'・現在のチャプター':''}</small></button>${STORY_CHAPTERS.map(ch=>`<button type="button" data-chapter="${ch.no}" class="${C===ch?'current':''}">第${ch.no}章 ${ch.title} <small>${C===ch?'現在のチャプター':'チャプターを選択'}</small></button>`).join('')}</div>
   <div class="qhero" data-img="${C.hero}">${HERO_SVG}<div class="qstory-text">失われた魔法を探して星降りの草原にやってきたさーさ。<br>今はまだ何もわからない、何故かこの場所だけがぼんやりと頭の中に残っていた。</div></div>
   <div class="qmap"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" fill="none" stroke="#9fd8ff" stroke-width="3" stroke-dasharray="5 4" opacity=".55" vector-effect="non-scaling-stroke"/></svg>
   ${C.quests.map((n,i)=>`<button type="button" class="qnode${i===questSel?' sel':''}${n.boss?' boss':''}${isUnlocked(i,done)?'':' locked'}" data-i="${i}" aria-disabled="${!isUnlocked(i,done)}" aria-pressed="${i===questSel}" style="left:${n.x}%;top:${n.y}%">
@@ -1746,7 +1758,7 @@ $('#quest').addEventListener('click',e=>{
     if(!(load()||{}).flags?.prologueCleared){toast('序章をクリアすると選べます');return}
     QUEST_CHAPTER=PROLOGUE_CHAPTER;questSel=0;renderQuest();return;
   }
-  if(b.dataset.chapter==='1'){QUEST_CHAPTER=CHAPTER1;questSel=0;renderQuest();return}
+  if(b.dataset.chapter && /^\d+$/.test(b.dataset.chapter)){const chapter=STORY_CHAPTERS.find(ch=>ch.no===Number(b.dataset.chapter));if(chapter){QUEST_CHAPTER=chapter;questSel=0;renderQuest()}return}
   if(b.dataset.nav==='home'){showHome();return}
   if(b.dataset.nav==='quest')return;
   toast('準備中です');

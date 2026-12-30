@@ -536,7 +536,7 @@ body{
 <div class="hbubble" id="hbubble" hidden></div>
 </div></div></div>
 <div id="quest" hidden></div>
-<div id="bossReward" hidden role="dialog" aria-modal="true" aria-label="戦闘勝利報酬"><div class="reward-card"><div class="reward-kicker">QUEST 1-5　BOSS CLEAR</div><h2>戦闘勝利！</h2><p>星喰いの番人を打ち破った！<br>解き放たれた星の力が、さーさの新たな魔法となった。</p><div class="reward-spell">✨ 新しく覚えた魔法<strong id="bossRewardSpell">夜空の魔法</strong><span>夜の星々を呼び、闇を照らす魔法。</span></div><p>この勝利を胸に、次の冒険へ進もう。</p><button type="button" id="bossRewardBack">クエスト選択画面に戻る</button></div></div>\n<div id="qclear" hidden role="dialog" aria-modal="true" aria-label="クエストクリア"><small>Quest 1-1　星降りの草原</small><h2>QUEST CLEAR!</h2><button type="button" class="big" id="qback">クエスト選択に戻る</button></div>
+<div id="bossReward" hidden role="dialog" aria-modal="true" aria-label="戦闘勝利報酬"><div class="reward-card"><div class="reward-kicker">QUEST 1-5　BOSS CLEAR</div><h2>戦闘勝利！</h2><p>星喰いの番人を打ち破った！<br>解き放たれた星の力が、さーさの新たな魔法となった。</p><div class="reward-spell">✨ 新しく覚えた魔法<strong id="bossRewardSpell">夜空の魔法</strong><span>夜の星々を呼び、闇を照らす魔法。</span></div><p>この勝利を胸に、次の冒険へ進もう。</p><button type="button" id="bossRewardBack">クエスト選択画面に戻る</button></div></div><div id="qclear" hidden role="dialog" aria-modal="true" aria-label="クエストクリア"><small>Quest 1-1　星降りの草原</small><h2>QUEST CLEAR!</h2><button type="button" class="big" id="qback">クエスト選択に戻る</button></div>
 <div id="how" hidden role="dialog" aria-modal="true" aria-label="メニュー"><div class="ctabs"><button type="button" data-tab="how">あそびかた</button><button type="button" data-tab="title">タイトルへ</button><button type="button" data-tab="new" id="tabNew">はじめから</button></div><div class="hb" data-pane="how"><div><h4>▶ 移動と調べる（スマホ・タブレット）</h4><ul><li>地面をタップ：その場所まで歩きます。指を置いたままにすると追いかけます</li><li>人や物をタップ：近づいて、話したり調べたりします</li><li>敵をタップ：近づいて戦闘が始まります</li><li>会話中は画面をタップで次へ。選択肢はタップで決定</li></ul></div><div><h4>▶ メニュー</h4><ul><li>右上の「メニュー」で、魔法・思い出・旅の記録を見られます</li><li>「魔法」タブで「お菓子の魔法」を覚えていれば、タップして回復できます</li><li>右上の「♪」で音のON/OFF</li></ul></div><div><h4>▶ 戦闘</h4><ul><li>コマンドをタップして選びます（魔法・祈る・対話・逃げる）</li><li>「記憶の魔法」で相手を知ると、「対話」で戦わずに解決できることがあります</li></ul></div><div><h4>▶ パソコン</h4><ul><li>移動：<kbd>↑↓←→</kbd> / <kbd>WASD</kbd>　クリックはタップと同じ</li><li>調べる・決定：<kbd>Z</kbd> / <kbd>Enter</kbd> / <kbd>Space</kbd></li><li>メニュー・戻る：<kbd>X</kbd> / <kbd>M</kbd> / <kbd>Esc</kbd></li></ul></div><p style="font-size:.9em">旅の記録は自動で保存されます。クエスト1-1は草原の入口から始まります。</p></div><div class="hb cpane" data-pane="title" hidden><p>タイトル画面に戻ります。旅の記録は残ります。</p><button type="button" class="big" id="htitle">タイトルへ戻る</button></div><div class="hb cpane" data-pane="new" hidden><p>はじめから旅に出ると、<br>今の記録は上書きされます。</p><button type="button" class="big" id="hnew">はじめから旅に出る</button></div><button type="button" class="big" id="howx">とじる</button></div>
 <div id="battle" hidden><canvas id="bc"></canvas><div class="bframe"><div id="einfo" class="bpan"></div><div id="bpanel" class="bpan"><div id="binfo"></div><div id="bbody"><div id="bcmd" hidden></div><div id="blog"></div></div></div></div></div>
 <div id="dlg" class="box" hidden><div id="dname"></div><div id="dtext"></div><div id="dnext">▼</div></div>
@@ -1612,10 +1612,13 @@ async function renderQuest(){
 }
 async function openQuest(){
   if(mode!=='home'||busy)return;
-  closeHome();mode='quest';sfx('magic');
-  // 初回表示は画像の準備が整うまで隠しておく。
+  // クエスト画面の画像を先読みしている間は待機画面を残し、黒い空白を見せない。
+  homeTimers.forEach(clearTimeout);homeTimers=[];stopHomeVoice();
+  mode='quest';sfx('magic');
   $('#quest').hidden=true;
   await renderQuest();
+  // 画像を含むクエスト画面が完成してから待機画面と入れ替える。
+  if(mode==='quest'&&!$('#quest').hidden)$('#home').hidden=true;
 }
 $('#quest').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||mode!=='quest')return;

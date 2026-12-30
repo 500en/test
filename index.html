@@ -1514,10 +1514,11 @@ const STORY={
 };
 function refreshStory(){
   const st=STORY.meadow;
+  // メインストーリーカードは常に物語の最初「序章」を案内する。
   $('#sbg').style.backgroundImage=`url("${st.img}"),url("${STORY_DEFAULT_IMG}"),linear-gradient(#6f97b8,#a9c3c9 45%,#f4efe2 75%)`;
-  $('#sch').textContent=`第${QUEST_CHAPTER.no}章`;
-  $('#sname').textContent=QUEST_CHAPTER.title;
-  $('#sgo').textContent='クエストを選ぶ';
+  $('#sch').textContent='PROLOGUE';
+  $('#sname').textContent='序章';
+  $('#sgo').textContent='物語をはじめる';
 }
 let homeTimers=[],blinkT=0,talkT=0,hideT=0,lineNo=0,homeVoice=null;
 ['home_bg.webp','home_sasa.webp'].forEach(u=>{new Image().src=u});
@@ -1968,7 +1969,7 @@ $('#bossRewardBack').onclick=()=>{
   mode='quest';renderQuest();$('#quest').hidden=false;
 };
 $('#htap').onclick=tapSasa;
-$('#hgo').onclick=()=>{QUEST_CHAPTER=CHAPTER1;questSel=0;openQuest()};
+$('#hgo').onclick=()=>{QUEST_CHAPTER=PROLOGUE_CHAPTER;questSel=0;openQuest()};
 $('#htitle').onclick=()=>{if(!busy)showTitle()};
 $('#hnew').onclick=()=>{if(!busy){localStorage.removeItem(SK);S=newState();$('#how').hidden=true;questSel=0;fadeA=0;showTitle()}};
 $('#btnHome').onclick=()=>{if(mode==='map'&&!busy){save();showHome()}};

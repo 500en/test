@@ -483,7 +483,6 @@ body{
 .qnode>i{font-style:normal;font-size:.72em;background:rgba(10,10,36,.85);border-radius:99px;padding:0 .8em;white-space:nowrap}
 .qpanel{margin:0 .5em .4em;padding:.55em .7em .6em;border:2px solid #c9a96a;border-radius:.8em;background:rgba(30,22,66,.94);box-shadow:0 0 0 2px #4a2f80,0 0 1em #8a5fd066;display:flex;flex-direction:column;gap:.4em}
 .qpanel h3{margin:0;text-align:center;font-size:1.2em;color:#ffe9b0}
-.qdesc{margin:0;text-align:center;font-size:.82em;border-top:1px solid #c9a96a66;padding-top:.3em}
 .qinfo{display:grid;grid-template-columns:2fr 3fr;gap:.6em}
 .qinfo h4,.qmission h4{margin:0 0 .2em;font-size:.8em;color:#f3dca0}
 .qslots{display:flex;gap:.3em}
@@ -1528,11 +1527,11 @@ const QUEST_CHAPTER={
   partyIcon:'quest/btn_party.webp',   // パーティ編成（透過・正方形）
   // x,y：地図内の位置（%） / tag：'new'・'clear'・'' / boss：true でボス表示
   quests:[
-    {id:'1-1',name:'星降りの草原',desc:'草原を歩いて、東の出口を目指そう。',icon:'quest/node_1-1.webp',x:13,y:29,tag:'new',enemies:[],rewards:[]},
-    {id:'1-2',name:'草原のモンスター討伐',desc:'探索なし。雑魚モンスターとの3連戦に挑戦しよう。',icon:'quest/node_1-234.webp',x:31,y:44,tag:'',enemies:['phantom','glutton','phantom'],rewards:[]},
-    {id:'1-3',name:'星影のモンスター討伐',desc:'探索なし。手強くなった雑魚モンスターとの3連戦。',icon:'quest/node_1-234.webp',x:50,y:6,tag:'',enemies:['glutton','phantom','glutton'],rewards:[]},
-    {id:'1-4',name:'月明かりのモンスター討伐',desc:'探索なし。強敵の雑魚モンスターが待ち受ける3連戦。',icon:'quest/node_1-234.webp',x:69,y:31,tag:'',enemies:['phantom','glutton','eater'],rewards:[]},
-    {id:'1-5',name:'星喰いの番人',desc:'ダンジョン探索なし。開始するとすぐにボス「星喰いの番人」との戦闘が始まる。',icon:'quest/node_1-5.webp',x:86,y:44,tag:'',boss:true,enemies:[],rewards:[]}
+    {id:'1-1',name:'星降りの草原',icon:'quest/node_1-1.webp',x:13,y:29,tag:'new',enemies:[],rewards:[]},
+    {id:'1-2',name:'草原のモンスター討伐',icon:'quest/node_1-234.webp',x:31,y:44,tag:'',enemies:['phantom','glutton','phantom'],rewards:[]},
+    {id:'1-3',name:'星影のモンスター討伐',icon:'quest/node_1-234.webp',x:50,y:6,tag:'',enemies:['glutton','phantom','glutton'],rewards:[]},
+    {id:'1-4',name:'月明かりのモンスター討伐',icon:'quest/node_1-234.webp',x:69,y:31,tag:'',enemies:['phantom','glutton','eater'],rewards:[]},
+    {id:'1-5',name:'星喰いの番人',icon:'quest/node_1-5.webp',x:86,y:44,tag:'',boss:true,enemies:[],rewards:[]}
   ],
   nav:[
     {key:'home',label:'ホーム',mark:'⌂',icon:'quest/nav_home.webp'},
@@ -1583,7 +1582,7 @@ function renderQuest(){
     <b>Quest ${n.id}${n.boss?' <em>BOSS</em>':''}</b></button>`).join('')}
   </div>
   <div class="qpanel">
-    <h3>Quest ${q.id}${q.boss?' BOSS':''}：${q.name}</h3><p class="qdesc">${q.desc}</p>
+    <h3>Quest ${q.id}${q.boss?' BOSS':''}：${q.name}</h3>
     <div class="qinfo"><div><h4>出現エネミー</h4><div class="qslots enemy">${slots(q.enemies,2,'？')}</div></div><div><h4>主な報酬</h4><div class="qslots">${slots(q.rewards,5,'？')}</div></div></div>
     <div class="qlow"><button type="button" class="qparty" data-act="party"><span data-img="${C.partyIcon}"><b></b></span>パーティ編成</button>
     <div class="qmission"><h4>クエストミッション</h4><div>？？？</div><div>？？？</div><div>？？？</div></div>
@@ -1750,7 +1749,7 @@ function battleImg(u){
   if(!im){im=battleImgs[u]=new Image();im.src=u}
   return im.complete&&im.naturalWidth?im:null;
 }
-const ENEMY_IMAGE_FILES={glutton:'hanakui01.webp',eater:'kodai01.webp'};
+const ENEMY_IMAGE_FILES={glutton:'hanakui01.webp',eater:'kodai01.webp',nightwarden:'sougenboss.webp'};
 const enemyImg=type=>battleImg(`enemies/${ENEMY_IMAGE_FILES[type]||type+'.webp'}`);
 enemyImg('phantom');enemyImg('glutton');enemyImg('eater'); // 画像がある敵は先読み
 

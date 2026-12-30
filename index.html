@@ -2025,7 +2025,7 @@ function battleImg(u){
   if(!im){im=battleImgs[u]=new Image();im.src=u}
   return im.complete&&im.naturalWidth?im:null;
 }
-const ENEMY_IMAGE_FILES={phantom:'phantomleft.webp',glutton:'hanakui01.webp',eater:'kodai01.webp',guard:'guard.webp',giant:'giant.webp',nightwarden:'sougenboss.webp'};
+const ENEMY_IMAGE_FILES={phantom:'phantom.webp',glutton:'hanakui01.webp',eater:'kodai01.webp',guard:'guard.webp',giant:'giant.webp',nightwarden:'sougenboss.webp'};
 const enemyImg=type=>battleImg(`enemies/${ENEMY_IMAGE_FILES[type]||type+'.webp'}`);
 ['phantom','glutton','eater','guard','giant','nightwarden'].forEach(enemyImg); // 全クエストの敵画像を先読み
 async function waitEnemyImage(type){

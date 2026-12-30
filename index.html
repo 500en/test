@@ -1348,7 +1348,7 @@ const btnMenu=$('#btnMenu');
 btnMenu.onclick=()=>{if(mode==='map'&&!busy)press('back')};
 setInterval(()=>{const play=mode==='map'&&!busy;btnMenu.hidden=!play;$('#btnCfg').hidden=!(mode==='home'&&!busy);$('#btnHome').hidden=!play;sndB.hidden=!(play||mode==='title'||(mode==='home'&&!busy))},100);
 function loop(t){
-  requestAnimationFrame(loop);if(!S||mode==='title'||mode==='home'||mode==='quest'||!A)return;
+  requestAnimationFrame(loop);if(!S||mode==='title'||mode==='home'||mode==='quest'||(!A&&mode!=='battle'))return;
   const dt=Math.min(50,t-last);last=t;
   if(player.mv){const m=player.mv;m.t+=dt/130;if(m.t>=1)player.mv=null}
   else if(!busy&&mode==='map'){if(held.length){tapT=null;tryMove(held[held.length-1])}else if(tapT)autoStep()}
@@ -1639,8 +1639,13 @@ async function startQuest(){
     '1-5':['nightwarden']
   };
   if(directBattles[questId]){
-    Object.assign(S,{area:'meadow',x:3,y:7,dir:1,hp:S.mhp||70,mp:S.mmp||35});
-    save();fadeA=0;await startGame(false,false);
+    // 1-2〜1-5はフィールドを使わない戦闘専用クエスト。
+    // 草原のエリア生成・背景生成・パーティクル初期化を行わず、戦闘画面へ直接入る。
+    fieldBgm.pause();
+    A=null;player.mv=null;held=[];tapT=null;trail=[];
+    $('#title').hidden=true;$('#quest').hidden=true;$('#hud').hidden=true;
+    $('#battle').hidden=true;$('#bossReward').hidden=true;
+    fadeA=0;
     const waves=directBattles[questId];let result='win';
     for(let i=0;i<waves.length;i++){
       $('#battle').hidden=false;

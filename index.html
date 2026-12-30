@@ -1578,13 +1578,17 @@ function selectQuest(i){
   if(!isUnlocked(i,clearedQuests())){toast(`Quest ${QUEST_CHAPTER.quests[i-1].id} をクリアすると解放されます`);return}
   questSel=i;renderQuest();
 }
-function renderQuest(){
+let questRenderToken=0;
+async function renderQuest(){
   const C=QUEST_CHAPTER,el=$('#quest'),done=clearedQuests();
+  const renderToken=++questRenderToken;
+  // 既存画面は残したまま、別要素で次の画面を組み立てて画像を先読みする。
+  const staging=document.createElement('div');
   if(!isUnlocked(questSel,done))questSel=0;
   const q=C.quests[questSel];
   const slots=(a,n,m)=>Array.from({length:n},(_,i)=>`<span class="qslot" data-img="${a[i]||''}"><span>${m}</span></span>`).join('');
   const path='M'+C.quests.map(p=>`${p.x} ${p.y+17}`).join(' L');
-  el.innerHTML=`<div class="qbg" data-img="${C.background}"></div><div class="qcol">
+  staging.innerHTML=`<div class="qbg" data-img="${C.background}"></div><div class="qcol">
   <header class="qhead"><small>CHAPTER ${String(C.no).padStart(2,'0')}</small><h2>${C.title}</h2></header>
   <div class="qhero" data-img="${C.hero}">${HERO_SVG}<div class="qstory-text">失われた魔法を探して星降りの草原にやってきたさーさ。<br>今はまだ何もわからない、何故かこの場所だけがぼんやりと頭の中に残っていた。</div></div>
   <div class="qmap"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" fill="none" stroke="#9fd8ff" stroke-width="3" stroke-dasharray="5 4" opacity=".55" vector-effect="non-scaling-stroke"/></svg>
@@ -1600,11 +1604,18 @@ function renderQuest(){
     <button type="button" class="qstart" data-act="start" data-img="${C.startButton}" aria-label="クエスト挑戦"><span>クエスト挑戦</span><small>BATTLE START</small></button></div>
   </div>
   <nav class="qnav">${C.nav.map(n=>`<button type="button" data-nav="${n.key}" class="${n.key==='quest'?'on':''}"><span data-img="${n.icon}"><b>${n.mark}</b></span>${n.label}</button>`).join('')}</nav></div>`;
-  applyImages(el);
+  await applyImages(staging);
+  // 読み込み中に別のクエストへ切り替わった場合、古い描画結果は反映しない。
+  if(renderToken!==questRenderToken||mode!=='quest')return;
+  el.replaceChildren(...staging.childNodes);
+  el.hidden=false;
 }
-function openQuest(){
+async function openQuest(){
   if(mode!=='home'||busy)return;
-  closeHome();mode='quest';sfx('magic');renderQuest();$('#quest').hidden=false;
+  closeHome();mode='quest';sfx('magic');
+  // 初回表示は画像の準備が整うまで隠しておく。
+  $('#quest').hidden=true;
+  await renderQuest();
 }
 $('#quest').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||mode!=='quest')return;

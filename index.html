@@ -2009,7 +2009,7 @@ async function battle(type,o={}){
       await msg(`${f.n}の攻撃！`,600);
       let d=Math.max(2,f.atk+rnd(4)-Math.floor(S.lv/2));
       if(S.luna&&Math.random()<.25){d=Math.ceil(d/2);await msg('うるふがかばってくれた！ ダメージが半減。',700)}
-      S.hp-=d;B.shake=0;B.flash=3;sfx('hurt');
+      S.hp=Math.max(0,S.hp-d);B.shake=0;B.flash=3;sfx('hurt');
       if(f.drain){const m=Math.min(3,S.mp);S.mp-=m;await msg(`${d}のダメージ。魔力も${m}吸われた。`)}else await msg(`さーさは${d}のダメージを受けた。`);
       if(S.hp<=0){S.hp=0;res='lose';await msg('さーさは膝をついた……',1000)}
     }

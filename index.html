@@ -1191,10 +1191,35 @@ const THEMES={
   battle:{sc:Pm,root:55,beat:.24,wave:'square',v:.035}
 };
 let bgmT=null,bgmName='',bidx=3,bn=0;
+const normalBattleBgm=new Audio('bgm_battle/bgm_battle_normal_loop.mp3');
+const bossBattleBgm=new Audio('bgm_battle/bgm_battle_boss_loop.mp3');
+[normalBattleBgm,bossBattleBgm].forEach(a=>{a.loop=true;a.preload='auto';a.volume=.42});
+let activeBattleBgm=null;
+function stopBattleBgm(){
+  [normalBattleBgm,bossBattleBgm].forEach(a=>{a.pause();try{a.currentTime=0}catch(e){}});
+  activeBattleBgm=null;
+}
+function playBattleBgm(boss=false,restart=false){
+  const next=boss?bossBattleBgm:normalBattleBgm;
+  if(activeBattleBgm!==next||restart){
+    stopBattleBgm();
+    activeBattleBgm=next;
+  }
+  fieldBgm.pause();
+  if(AU.on){
+    const p=next.play();
+    if(p&&p.catch)p.catch(()=>{});
+  }else next.pause();
+}
 function setBgm(n){
+  if(n==='battle'){
+    playBattleBgm(B&&B.type==='nightwarden');
+    return;
+  }
+  stopBattleBgm();
   if(n===bgmName){syncFieldBgm();return}
   bgmName=n;clearInterval(bgmT);
-  if(n!=='title'&&n!=='battle'){syncFieldBgm();return}
+  if(n!=='title'){syncFieldBgm();return}
   fieldBgm.pause();
   if(!AU.ctx)return;
   const th=THEMES[n];if(!th)return;
@@ -1212,7 +1237,7 @@ const themeOf=()=>mode==='battle'?'battle':(mode==='title'||!A)?null:(THEMES[A.i
 setInterval(()=>setBgm(themeOf()),300);
 const sndB=$('#snd');
 const sndUI=()=>{sndB.classList.toggle('off',!AU.on);sndB.textContent=AU.on?'♪ ON':'♪ OFF'};
-sndB.onclick=()=>{auInit();AU.on=!AU.on;try{localStorage.setItem('sasa-snd',AU.on?'1':'0')}catch(e){}if(AU.gain)AU.gain.gain.value=AU.on?.5:0;syncFieldBgm();sndUI();sndB.blur()};
+sndB.onclick=()=>{auInit();AU.on=!AU.on;try{localStorage.setItem('sasa-snd',AU.on?'1':'0')}catch(e){}if(AU.gain)AU.gain.gain.value=AU.on?.5:0;if(mode==='battle')playBattleBgm(B&&B.type==='nightwarden');else syncFieldBgm();sndUI();sndB.blur()};
 sndUI();
 let toastT=0;
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2200)}

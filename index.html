@@ -440,6 +440,50 @@ body{
 #quest .qnav [data-img].img>*,
 #quest .qslot.img>*{visibility:hidden}
 #quest .qbg,#quest .qhero{background-size:cover!important}
+
+/* ===== 序章 1-1 紙芝居エンドロール ===== */
+#prologueRoll{
+  position:fixed;inset:0;z-index:9999;overflow:hidden;
+  display:flex;align-items:stretch;justify-content:center;
+  background:#080b1d center/cover no-repeat;
+  color:#fff8e8;font-family:var(--ui,serif);
+}
+#prologueRoll[hidden]{display:none!important}
+#prologueRoll::before{
+  content:"";position:absolute;inset:0;z-index:0;
+  background:linear-gradient(180deg,rgba(3,6,20,.38),rgba(3,6,20,.18) 28%,rgba(3,6,20,.56) 72%,rgba(3,6,20,.9));
+}
+#prologueRoll .roll-vignette{
+  position:absolute;inset:0;z-index:1;pointer-events:none;
+  box-shadow:inset 0 0 12vw 2vw rgba(0,0,0,.55);
+}
+#prologueRoll .roll-content{
+  position:absolute;z-index:2;left:8%;right:8%;top:100%;
+  max-width:42em;margin:0 auto;text-align:center;
+  font-size:clamp(16px,2.6vw,25px);line-height:2.05;
+  letter-spacing:.08em;font-weight:700;
+  text-shadow:0 2px 5px #000,0 0 16px rgba(0,0,0,.95);
+  animation:prologueTextRoll 48s linear forwards;
+  will-change:transform;
+}
+#prologueRoll .roll-kicker{
+  margin:0 0 1.8em;color:#ffe2a1;font-size:.72em;
+  letter-spacing:.32em;
+}
+#prologueRoll .roll-content p{margin:0 0 2.2em}
+#prologueRoll .roll-title{
+  margin:0 0 2.4em;color:#fff0c8;font-size:1.35em;
+  letter-spacing:.18em;
+}
+#prologueRoll .roll-end{margin-top:2.8em;color:#ffe2a1}
+@keyframes prologueTextRoll{
+  from{transform:translate3d(0,0,0)}
+  to{transform:translate3d(0,-190%,0)}
+}
+@media (prefers-reduced-motion:reduce){
+  #prologueRoll .roll-content{animation-duration:18s}
+}
+
 /* ===== チャプターリスト ===== */
 .qchapterbar{display:flex;justify-content:center;align-items:center;gap:.45em;padding:.35em .5em;background:rgba(12,14,39,.92);border-bottom:1px solid #8f7bc1}
 .qchapterbar button{font:inherit;font-size:.78em;padding:.28em .85em;border:1px solid #d6bd83;border-radius:99px;background:#292456;color:#fff0cc}
@@ -555,6 +599,10 @@ body{
 <div class="hbubble" id="hbubble" hidden></div>
 </div></div></div>
 <div id="quest" hidden></div>
+<div id="prologueRoll" hidden aria-label="序章の物語">
+  <div class="roll-vignette"></div>
+  <div class="roll-content" id="prologueRollContent"></div>
+</div>
 <div id="bossReward" hidden role="dialog" aria-modal="true" aria-label="戦闘勝利報酬"><div class="reward-card"><div class="reward-kicker">QUEST 1-5　BOSS CLEAR</div><h2>戦闘勝利！</h2><p>星喰いの番人を打ち破った！<br>解き放たれた星の力が、さーさの新たな魔法となった。</p><div class="reward-spell">✨ 新しく覚えた魔法<strong id="bossRewardSpell">夜空の魔法</strong><span>夜の星々を呼び、闇を照らす魔法。</span></div><p>この勝利を胸に、次の冒険へ進もう。</p><button type="button" id="bossRewardBack">クエスト選択画面に戻る</button></div></div><div id="qclear" hidden role="dialog" aria-modal="true" aria-label="クエストクリア"><small>Quest 1-1　星降りの草原</small><h2>QUEST CLEAR!</h2><button type="button" class="big" id="qback">クエスト選択に戻る</button></div>
 <div id="how" hidden role="dialog" aria-modal="true" aria-label="メニュー"><div class="ctabs"><button type="button" data-tab="how">あそびかた</button><button type="button" data-tab="title">タイトルへ</button><button type="button" data-tab="new" id="tabNew">はじめから</button></div><div class="hb" data-pane="how"><div><h4>▶ 移動と調べる（スマホ・タブレット）</h4><ul><li>地面をタップ：その場所まで歩きます。指を置いたままにすると追いかけます</li><li>人や物をタップ：近づいて、話したり調べたりします</li><li>敵をタップ：近づいて戦闘が始まります</li><li>会話中は画面をタップで次へ。選択肢はタップで決定</li></ul></div><div><h4>▶ メニュー</h4><ul><li>右上の「メニュー」で、魔法・思い出・旅の記録を見られます</li><li>「魔法」タブで「お菓子の魔法」を覚えていれば、タップして回復できます</li><li>右上の「♪」で音のON/OFF</li></ul></div><div><h4>▶ 戦闘</h4><ul><li>コマンドをタップして選びます（魔法・祈る・対話・逃げる）</li><li>「記憶の魔法」で相手を知ると、「対話」で戦わずに解決できることがあります</li></ul></div><div><h4>▶ パソコン</h4><ul><li>移動：<kbd>↑↓←→</kbd> / <kbd>WASD</kbd>　クリックはタップと同じ</li><li>調べる・決定：<kbd>Z</kbd> / <kbd>Enter</kbd> / <kbd>Space</kbd></li><li>メニュー・戻る：<kbd>X</kbd> / <kbd>M</kbd> / <kbd>Esc</kbd></li></ul></div><p style="font-size:.9em">旅の記録は自動で保存されます。クエスト1-1は草原の入口から始まります。</p></div><div class="hb cpane" data-pane="title" hidden><p>タイトル画面に戻ります。旅の記録は残ります。</p><button type="button" class="big" id="htitle">タイトルへ戻る</button></div><div class="hb cpane" data-pane="new" hidden><p>はじめから旅に出ると、<br>今の記録は上書きされます。</p><button type="button" class="big" id="hnew">はじめから旅に出る</button></div><button type="button" class="big" id="howx">とじる</button></div>
 <div id="battle" hidden><canvas id="bc"></canvas><div class="bframe"><div id="einfo" class="bpan"></div><div id="bpanel" class="bpan"><div id="binfo"></div><div id="bbody"><div id="bcmd" hidden></div><div id="blog"></div></div></div></div></div>
@@ -1698,6 +1746,97 @@ $('#quest').addEventListener('click',e=>{
   if(b.dataset.nav==='quest')return;
   toast('準備中です');
 });
+
+// 序章 1-1 専用の紙芝居。4枚の画像と文章を順番に自動表示する。
+const PROLOGUE_STORY_SCENES=[
+  {
+    image:'prologue01.webp',
+    paragraphs:[
+      'ある休日の夜、いつものように読み聞かせ配信をしながらお酒を飲んでいたら眠くなって来たさーさ',
+      'さーさ「そろそろ配信終わります、ねろねろ」',
+      'そう言って配信を切り、眠りについたさーさ',
+      'いつもと変わらない日だと思っていた。\\nそう、この時までは…',
+      '夢の中、謎の古びれた図書館に訪れる',
+      'さーさ「あれ、ここはどこ？」',
+      'そこで中央に置かれていた一冊の本に目が留まる',
+      'さーさ「この本は…」',
+      '不思議な感覚に戸惑いつつも思わず手に取るさーさ'
+    ]
+  },
+  {
+    image:'prologue02.webp',
+    paragraphs:[
+      'さーさ「！？」',
+      '突然開いた本から古代文字が浮かび上がる',
+      'それと同時に、自分の服装が魔法使いのような服装に変わる',
+      'さーさ「魔法…魔法使い…」',
+      '断片的だが少しだけ記憶のようなものが頭に流れ込んでくる',
+      'さーさ「私は…魔法使い…だった？」',
+      '信じられないような出来事だったが、退屈な日々に嫌気がさしていたさーさは思わず微笑む',
+      'さーさ「ふふん、私は魔法使い」'
+    ]
+  },
+  {
+    image:'prologue03.webp',
+    paragraphs:[
+      '自分が魔法使いだったと思い出したさーさは、何か魔法が使えるはずと思い、とっさに頭をよぎったお菓子を出そうとしてみた。',
+      'さーさ「お菓子が食べたい、お菓子ぃぃ」',
+      'そう唱えると本当にお菓子が現れた',
+      'さーさ「うわぁ、お菓子出たんですけど」',
+      '驚きを隠せないさーさ',
+      'さーさ「まさか本当にお菓子の魔法が使えるなんて」',
+      '「わたしすごすぎる、魔法使い、いぇい」',
+      '偶然にも初級魔法、お菓子の魔法を覚えたさーさは他にも魔法が使えるか試してみる',
+      'さーさ「うーん、全然うまくいかない」',
+      '記憶を少し取り戻しただけではそれ以上の魔法は使えなかった。'
+    ]
+  },
+  {
+    image:'prologue04.webp',
+    paragraphs:[
+      'しばらく夢中で杖を振っていたさーさだったがここであることに気づく',
+      'さーさ「本に謎の絵が挟まってる？なんだろ、見てみよう」',
+      'そこには星が降る草原のような場所が描いてあった',
+      'さーさ「わたし、この場所を知ってる」',
+      '何故かこの場所に心当たりがあるさーさ、本を開いた時に流れ込んで来た記憶の影響なのだろうか',
+      'さーさ「ここに行けば何かわかるかもしれない」',
+      'そう思ったさーさはこの絵の場所に言ってみる事を決意する',
+      'さーさ「星降りの草原、そこにいけばきっと」',
+      '記憶と魔法、それと何か…とても大切なものを探す、さーさの旅が始まる'
+    ]
+  }
+];
+
+async function playPrologueRoll(){
+  const el=$('#prologueRoll'),content=$('#prologueRollContent');
+  if(!el||!content)return;
+  closeHome();
+  $('#title').hidden=true;$('#battle').hidden=true;$('#hud').hidden=true;
+  $('#quest').hidden=true;$('#qclear').hidden=true;
+  el.hidden=false;mode='storyroll';
+
+  for(const scene of PROLOGUE_STORY_SCENES){
+    el.style.backgroundImage=`url("${scene.image}")`;
+    content.innerHTML=
+      '<div class="roll-kicker">PROLOGUE</div>'+
+      scene.paragraphs.map((paragraph,index)=>
+        `<p${index===scene.paragraphs.length-1?' class="roll-end"':''}>${paragraph.replace(/\\n/g,'<br>')}</p>`
+      ).join('');
+    content.style.animation='none';
+    void content.offsetHeight;
+    content.style.animation='';
+    await new Promise(resolve=>{
+      let finished=false;
+      const done=()=>{if(finished)return;finished=true;content.removeEventListener('animationend',onEnd);resolve()};
+      const onEnd=e=>{if(e.target===content&&e.animationName==='prologueTextRoll')done()};
+      content.addEventListener('animationend',onEnd);
+      // Safari等でanimationendが発火しない場合の保険。
+      setTimeout(done,51000);
+    });
+  }
+  el.hidden=true;
+}
+
 // 1-1「星降りの草原」：入場ごとに入口・導入会話へ戻す。
 // セーブデータの取得状況は保持し、取得済みの魔法・記憶・敵撃破状態を初期化しない。
 async function startQuest(){
@@ -1792,7 +1931,23 @@ async function startQuest(){
   }
   // 1-1へ入るたび、開始位置とエリアだけを戻す。取得・攻略フラグは保持。
   Object.assign(S,{area:'meadow',x:3,y:7,dir:1,hp:S.mhp||70,mp:S.mmp||35});
-  save();fadeA=0;await startGame(false,true);
+  save();fadeA=0;
+  if(QUEST_CHAPTER===PROLOGUE_CHAPTER){
+    // 紙芝居の最後まで流れたら序章クリアを記録し、第1章のクエスト選択へ進む。
+    await playPrologueRoll();
+    S.flags=S.flags||{};
+    S.flags.prologueCleared=true;
+    save();
+    $('#prologueRoll').hidden=true;
+    $('#title').hidden=true;$('#hud').hidden=true;$('#battle').hidden=true;
+    $('#qclear').hidden=true;
+    QUEST_CHAPTER=CHAPTER1;
+    questSel=0;
+    mode='home';
+    openQuest();
+    return;
+  }
+  await startGame(false,true);
 }
 function showClear(){
   mode='clear';held=[];tapT=null;player.mv=null;

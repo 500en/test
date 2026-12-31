@@ -486,10 +486,11 @@ body{
 }
 
 /* ===== チャプターリスト ===== */
-.qchapterbar{display:flex;justify-content:center;align-items:center;gap:.45em;padding:.35em .5em;background:rgba(12,14,39,.92);border-bottom:1px solid #8f7bc1}
-.qchapterbar button{font:inherit;font-size:.78em;padding:.28em .85em;border:1px solid #d6bd83;border-radius:99px;background:#292456;color:#fff0cc}
-.qchapterbar button:active{background:#55417e}
-.qchapterlist{position:absolute;z-index:20;left:4%;right:4%;top:3.5em;padding:.55em;border:2px solid #d6bd83;border-radius:.65em;background:rgba(18,16,48,.98);box-shadow:0 8px 24px #0009;display:flex;flex-direction:column;gap:.35em}
+/* チャプターリストは独立した黒帯にせず、ヒーロー画像の手前に重ねる */
+.qchapterbar{position:absolute;z-index:10;top:3.25em;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:.45em;padding:.35em .5em;background:transparent;border:0;pointer-events:none}
+.qchapterbar button{pointer-events:auto;font:inherit;font-size:.78em;padding:.32em .95em;border:1px solid rgba(255,226,164,.9);border-radius:99px;background:#292456;color:#fff0cc;box-shadow:0 2px 12px rgba(0,0,0,.35)}
+.qchapterbar button:active{background:rgba(85,65,126,.9)}
+.qchapterlist{position:absolute;z-index:20;left:4%;right:4%;top:6.1em;padding:.55em;border:2px solid #d6bd83;border-radius:.65em;background:rgba(18,16,48,.98);box-shadow:0 8px 24px #0009;display:flex;flex-direction:column;gap:.35em}
 .qchapterlist[hidden]{display:none!important}
 .qchapterlist button{width:100%;text-align:left;padding:.5em .7em;border:1px solid #65558e;border-radius:.35em;background:#25204f;color:#fff;font:inherit}
 .qchapterlist button.current{border-color:#ffd36e;color:#ffd36e;background:#40336d}

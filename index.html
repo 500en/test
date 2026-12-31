@@ -1930,6 +1930,14 @@ async function startQuest(){
     }
     if(result==='win'){
       S.cleared=S.cleared||{};S.cleared[questId]=true;
+      // 現在の章の最終クエストを勝利した時点で、次章の解放フラグを保存する。
+      // クエストIDは章ごとに共通（1-1〜1-5）なので、ID固定ではなく章データの末尾で判定する。
+      const lastQuestIndex=QUEST_CHAPTER.quests.length-1;
+      if(questSel===lastQuestIndex && QUEST_CHAPTER.no>=1){
+        S.flags=S.flags||{};
+        S.flags.chapterCleared=S.flags.chapterCleared||{};
+        S.flags.chapterCleared[QUEST_CHAPTER.no]=true;
+      }
       if(questId==='1-5'&&!hasSp('night')){S.spells.push('night');sfx('learn')}
       save();
       const foes=waves.map(id=>FOES[id].n);

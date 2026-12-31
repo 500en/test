@@ -2060,7 +2060,19 @@ $('#bossRewardBack').onclick=()=>{
   if(mode!=='bossReward')return;
   restoreQuestStatus();
   $('#bossReward').hidden=true;$('#battle').hidden=true;$('#hud').hidden=true;
-  mode='quest';renderQuest();$('#quest').hidden=false;
+
+  // 章の最終クエストをクリアして次章が解放されていれば、
+  // 報酬画面から戻る際に次章のクエスト選択画面へ自動で進める。
+  const clearedChapter=Number(QUEST_CHAPTER.no);
+  const nextChapter=STORY_CHAPTERS.find(ch=>ch.no===clearedChapter+1);
+  const saved=load()||{};
+  if(nextChapter && isChapterUnlocked(nextChapter.no,saved)){
+    QUEST_CHAPTER=nextChapter;
+    questSel=0;
+  }
+  mode='quest';
+  renderQuest();
+  $('#quest').hidden=false;
 };
 $('#htap').onclick=tapSasa;
 $('#hgo').onclick=()=>{QUEST_CHAPTER=latestUnlockedStoryChapter();questSel=0;openQuest()};

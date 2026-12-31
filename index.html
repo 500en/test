@@ -1079,6 +1079,25 @@ function block(c,b){
     else if(k==='shelf'){R(c,x,y,T,T,'#5a3d2b');for(let q=0;q<4;q++)R(c,x+1+q*4,y+2,3,5,['#c0504d','#4f81bd','#9bbb59','#f79646','#8064a2'][(i+q)%5]);R(c,x,y+8,T,1,'#3a281c');for(let q=0;q<4;q++)R(c,x+1+q*4,y+10,3,4,['#4f81bd','#c0504d','#f79646','#9bbb59'][(i+q)%4])}
     else deco(c,x,y,'grave')}
 }
+// 章ごとに探索できるフィールドを固定する。章とフィールドの対応はここで一元管理。
+const FIELD_CHAPTER={meadow:1,village:2,library:3,mountain:4,forest:5,graves:6,ruins:7};
+const CHAPTER_FIELD_STARTS={
+  1:{area:'meadow',x:3,y:7,dir:1},
+  2:{area:'village',x:2,y:7,dir:1},
+  3:{area:'library',x:2,y:7,dir:1},
+  4:{area:'mountain',x:2,y:7,dir:1},
+  5:{area:'forest',x:11,y:2,dir:2},
+  6:{area:'graves',x:2,y:7,dir:1},
+  7:{area:'ruins',x:2,y:7,dir:1}
+};
+function chapterForState(){
+  const n=Number(S&&S.chapter);
+  return Number.isInteger(n)&&CHAPTER_FIELD_STARTS[n]?n:(FIELD_CHAPTER[S&&S.area]||1);
+}
+function areaAllowedForCurrentChapter(areaId){
+  return !!areaId && FIELD_CHAPTER[areaId]===chapterForState();
+}
+
 function buildArea(id){
   A=AREAS[id];A.id=id;const r=rng(A.seed);
   grid=Array.from({length:H},(_,y)=>Array.from({length:W},(_,x)=>(x===0||y===0||x===W-1||y===H-1)?1:0));
@@ -1344,7 +1363,14 @@ function tryMove(d){
   if(S.steps%7===0&&S.mp<S.mmp)S.mp++;if(S.steps%14===0&&S.hp<S.mhp)S.hp++;
 }
 async function useExit(ex){
+  // 第1章の草原出口は、村へ移動する出口ではなく1-1クリア用の出口。
   if(A.id==='meadow'){showClear();return}
+  // 出口の見た目や座標だけに頼らず、遷移直前にも章の所属を検証する。
+  // 異なる章のフィールドへ向かう出口は、ストーリー進行に関係なく通行不可。
+  if(!areaAllowedForCurrentChapter(ex.to)){
+    await say('','この先は別の章のフィールドにつながっている。今の章の冒険を進めよう。');
+    return;
+  }
   const ok=!ex.need||(ex.need[0]==='@'?F(ex.need.slice(1)):hasSp(ex.need));
   if(!ok){await say('',ex.msg);return}
   await fadeTo(1);passTime(3);S.area=ex.to;S.x=ex.tx;S.y=ex.ty;S.dir=ex.tx<5?1:ex.tx>16?3:ex.ty<5?2:0;
@@ -1478,6 +1504,10 @@ function showTitle(){
 async function startGame(isNew,showMeadowIntro=false){
   closeHome();
   if(isNew)S=newState();
+  // 旧セーブや不整合なセーブでも、章に対応する入口からのみ開始させる。
+  const activeChapter=chapterForState();
+  S.chapter=activeChapter;
+  if(!areaAllowedForCurrentChapter(S.area))Object.assign(S,CHAPTER_FIELD_STARTS[activeChapter]);
   $('#title').hidden=true;mode='map';syncFieldBgm(showMeadowIntro);buildArea(S.area);initParts();trail=[{x:S.x,y:S.y,d:S.dir}];player.mv=null;held=[];tapT=null;
   // 新規開始時だけでなく、1-1へ入るたびに導入会話を表示する。
   // 会話表示だけを再実行し、取得済み魔法・記憶・アイテム等の進行データは変更しない。
@@ -1904,6 +1934,9 @@ async function startQuest(){
   S.people=Array.isArray(S.people)?S.people:[];
   S.places=Array.isArray(S.places)?S.places:['星降りの草原'];
   S.luna=!!S.luna;
+  // 選択中の章をセーブデータに保持し、章ごとのフィールド制限に使用する。
+  if(QUEST_CHAPTER.no>=1)S.chapter=QUEST_CHAPTER.no;
+  else if(!Number.isInteger(Number(S.chapter))||!CHAPTER_FIELD_STARTS[Number(S.chapter)])S.chapter=1;
   // 旧セーブで初期所持扱いだった星屑の魔法は、新しい取得条件に合わせて未取得へ戻す。
   if(!S.flags.starStone)S.spells=S.spells.filter(id=>id!=='star');
   // 1-2〜1-4は雑魚モンスター3連戦、1-5はボス単独戦。
@@ -1983,16 +2016,7 @@ async function startQuest(){
   }
   // 各章の1-1は、その章の舞台となる既存フィールドから開始する。
   // フィールド内の出口座標に合わせて入口側へ配置し、章ごとの探索を開始できるようにする。
-  const chapterFieldStarts={
-    1:{area:'meadow',x:3,y:7,dir:1},       // 星降りの草原
-    2:{area:'village',x:2,y:7,dir:1},      // 忘れられた村（西口）
-    3:{area:'library',x:2,y:7,dir:1},      // 古代魔法図書館（西口）
-    4:{area:'mountain',x:2,y:7,dir:1},     // 白銀の山脈（西口）
-    5:{area:'forest',x:11,y:2,dir:2},      // 幻想の森（山道側の入口）
-    6:{area:'graves',x:2,y:7,dir:1},       // 星の墓標（西口）
-    7:{area:'ruins',x:2,y:7,dir:1}         // 天空の遺跡（西口）
-  };
-  const fieldStart=chapterFieldStarts[QUEST_CHAPTER.no]||chapterFieldStarts[1];
+  const fieldStart=CHAPTER_FIELD_STARTS[QUEST_CHAPTER.no]||CHAPTER_FIELD_STARTS[1];
   Object.assign(S,fieldStart,{hp:S.mhp||70,mp:S.mmp||35});
   save();fadeA=0;
   if(QUEST_CHAPTER===PROLOGUE_CHAPTER){

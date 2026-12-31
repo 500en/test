@@ -1690,6 +1690,11 @@ const HERO_SVG=`<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" 
 <path fill="#2a2458" d="M262 148V92l8-20 8 20v18h10V74l11-30 11 30v36h10V96l8-18 8 18v52Z"/>
 <path fill="#1d3550" d="M0 160Q90 125 190 158T400 150V200H0Z"/>
 <path fill="none" stroke="#bfe8ff" stroke-width="5" opacity=".6" d="M185 200Q150 178 210 170T295 148"/></svg>`;
+// チャプター解放判定：序章クリアで第1章、各章の最終クエストクリアで次章を解放。
+function isChapterUnlocked(no,saved=load()||{}){
+  if(no===1)return !!saved.flags?.prologueCleared;
+  return !!saved.flags?.chapterCleared?.[no-1];
+}
 // 解放判定：最初のステージは常に選べる。以降は1つ前をクリアすると解放
 const isUnlocked=(i,done)=>i===0||(i>0&&i<QUEST_CHAPTER.quests.length&&!!done?.[QUEST_CHAPTER.quests[i-1].id]);
 const clearedQuests=()=>(load()||{}).cleared||{};
@@ -1709,11 +1714,11 @@ async function renderQuest(){
   const path='M'+C.quests.map(p=>`${p.x} ${p.y+17}`).join(' L');
   staging.innerHTML=`<div class="qbg" data-img="${C.background}"></div><div class="qcol">
   <header class="qhead"><small>${C===PROLOGUE_CHAPTER?'PROLOGUE':'CHAPTER '+String(C.no).padStart(2,'0')}</small><h2>${C.title}</h2></header>
-  <div class="qchapterbar"><button type="button" data-act="chapters">☷ チャプターリスト</button></div><div class="qchapterlist" id="qchapterlist" hidden><button type="button" data-chapter="prologue" class="${(load()||{}).flags?.prologueCleared?'':'locked'}${C===PROLOGUE_CHAPTER?' current':''}">序章 <small>はじまりの旅 ${(load()||{}).flags?.prologueCleared?'・CLEAR':'・未クリア'}${C===PROLOGUE_CHAPTER?'・現在のチャプター':''}</small></button>${STORY_CHAPTERS.map(ch=>`<button type="button" data-chapter="${ch.no}" class="${C===ch?'current':''}">第${ch.no}章 ${ch.title} <small>${C===ch?'現在のチャプター':'チャプターを選択'}</small></button>`).join('')}</div>
+  <div class="qchapterbar"><button type="button" data-act="chapters">☷ チャプターリスト</button></div><div class="qchapterlist" id="qchapterlist" hidden><button type="button" data-chapter="prologue" class="${(load()||{}).flags?.prologueCleared?'':'locked'}${C===PROLOGUE_CHAPTER?' current':''}">序章 <small>はじまりの旅 ${(load()||{}).flags?.prologueCleared?'・CLEAR':'・未クリア'}${C===PROLOGUE_CHAPTER?'・現在のチャプター':''}</small></button>${STORY_CHAPTERS.map(ch=>{const unlocked=isChapterUnlocked(ch.no,(load()||{}));return `<button type="button" data-chapter="${ch.no}" class="${C===ch?'current':''}${unlocked?'':' locked'}" aria-disabled="${!unlocked}">第${ch.no}章 ${ch.title} <small>${C===ch?'現在のチャプター':unlocked?'解放済み':'前の章の最後のクエストをクリアすると解放'}</small></button>`}).join('')}</div>
   <div class="qhero" data-img="${C.hero}">${HERO_SVG}<div class="qstory-text">失われた魔法を探して星降りの草原にやってきたさーさ。<br>今はまだ何もわからない、何故かこの場所だけがぼんやりと頭の中に残っていた。</div></div>
   <div class="qmap"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" fill="none" stroke="#9fd8ff" stroke-width="3" stroke-dasharray="5 4" opacity=".55" vector-effect="non-scaling-stroke"/></svg>
   ${C.quests.map((n,i)=>`<button type="button" class="qnode${i===questSel?' sel':''}${n.boss?' boss':''}${isUnlocked(i,done)?'':' locked'}" data-i="${i}" aria-disabled="${!isUnlocked(i,done)}" aria-pressed="${i===questSel}" style="left:${n.x}%;top:${n.y}%">
-    <span class="qicon"><span class="icoimg" data-img="${n.icon}" style="position:absolute;inset:0"><span class="ring"></span><span class="gem"></span></span>${done[n.id]||n.tag==='clear'?'<span class="qtag clear">CLEAR!<br>★★★</span>':isUnlocked(i,done)?'<span class="qtag">NEW!</span>':'<span class="qlock" aria-label="未解放">🔒</span>'}</span>
+    <span class="qicon"><span class="icoimg" data-img="${n.icon}" style="position:absolute;inset:0"><span class="ring"></span><span class="gem"></span></span>${done[n.id]||(C===PROLOGUE_CHAPTER&&!!(load()||{}).flags?.prologueCleared)||n.tag==='clear'?'<span class="qtag clear">CLEAR!<br>★★★</span>':isUnlocked(i,done)?'<span class="qtag">NEW!</span>':'<span class="qlock" aria-label="未解放">🔒</span>'}</span>
     <b>Quest ${n.id}${n.boss?' <em>BOSS</em>':''}</b></button>`).join('')}
   </div>
   <div class="qpanel">
@@ -1758,7 +1763,7 @@ $('#quest').addEventListener('click',e=>{
     if(!(load()||{}).flags?.prologueCleared){toast('序章をクリアすると選べます');return}
     QUEST_CHAPTER=PROLOGUE_CHAPTER;questSel=0;renderQuest();return;
   }
-  if(b.dataset.chapter && /^\d+$/.test(b.dataset.chapter)){const chapter=STORY_CHAPTERS.find(ch=>ch.no===Number(b.dataset.chapter));if(chapter){QUEST_CHAPTER=chapter;questSel=0;renderQuest()}return}
+  if(b.dataset.chapter && /^\d+$/.test(b.dataset.chapter)){const no=Number(b.dataset.chapter);if(!isChapterUnlocked(no,load()||{})){toast('前の章の最後のクエストをクリアすると解放されます');return}const chapter=STORY_CHAPTERS.find(ch=>ch.no===no);if(chapter){QUEST_CHAPTER=chapter;questSel=0;renderQuest()}return}
   if(b.dataset.nav==='home'){showHome();return}
   if(b.dataset.nav==='quest')return;
   toast('準備中です');
@@ -1940,6 +1945,8 @@ async function startQuest(){
     const result=await battle('nightwarden',{directReward:true});
     if(result==='win'){
       S.cleared=S.cleared||{};S.cleared['1-5']=true;
+      // この章の最後のクエストをクリアしたので、次の章を解放する。
+      S.flags=S.flags||{};S.flags.chapterCleared=S.flags.chapterCleared||{};S.flags.chapterCleared[QUEST_CHAPTER.no]=true;
       if(!hasSp('night')){S.spells.push('night');sfx('learn')}
       save();
       // ボス撃破後はフィールドへ戻さず、報酬画面を表示する。

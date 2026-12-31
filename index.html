@@ -1482,9 +1482,19 @@ async function startGame(isNew,showMeadowIntro=false){
   // 新規開始時だけでなく、1-1へ入るたびに導入会話を表示する。
   // 会話表示だけを再実行し、取得済み魔法・記憶・アイテム等の進行データは変更しない。
   if(isNew||showMeadowIntro)run(async()=>{
-    await say('','星降りの草原。風が草を揺らし、夜空にはいくつもの星が流れている。');
-    await say('さーさ','……今日も、いい風。');
-    await say('さーさ','はらぺことの約束の場所は、どこだったかな。忘れちゃったけど、歩いていれば思い出す。知らない魔法も、きっと見つかる。');
+    const area=AREAS[S.area];
+    const opening={
+      meadow:['星降りの草原。風を受けた草が揺れ、夜空にはいくつもの星が流れている。','……今日も、いい風。'],
+      village:['忘れられた村。静かな家並みの向こうから、かすかに人の気配がする。','ここに、まだ覚えている人がいるのかな。'],
+      library:['古代魔法図書館。古い本の匂いと、静かな魔力が満ちている。','この場所なら、失われた記憶の手がかりが見つかりそう。'],
+      mountain:['白銀の山脈。冷たい風が吹き抜け、白い峰々が空へ続いている。','足元に気をつけて、先へ進もう。'],
+      forest:['幻想の森。木々の間に不思議な光が浮かび、森の奥へ道が続いている。','ここには、まだ知らない魔法が眠っていそう。'],
+      graves:['星の墓標。静かな墓標のあいだに、淡い星明かりが降り注いでいる。','……ここに眠る記憶に、耳を澄ませてみよう。'],
+      ruins:['天空の遺跡。空に近い古代の石造りの道が、遠くまで続いている。','旅の答えに、少しずつ近づいている気がする。']
+    }[S.area]||[`${area?.name||'見知らぬ場所'}。`, 'ここから、また歩き始めよう。'];
+    await say('',opening[0]);
+    await say('さーさ',opening[1]);
+    await say('さーさ','この場所にも、きっと大切な手がかりがある。自分の足で歩いて、探してみよう。');
     toast('タップで移動 / 人や物をタップで調べる');
   });
 }
@@ -1640,13 +1650,13 @@ const CHAPTER1={
 const STORY_CHAPTERS=[
   CHAPTER1,
   ...[
-    '忘れられた村',
-    '古びた図書館',
-    '時の山',
-    '静かな森',
-    '星眠る墓地',
-    '忘却の遺跡'
-  ].map((title,i)=>({...CHAPTER1,no:i+2,title}))
+    {title:'忘れられた村',field:'village',fieldName:'忘れられた村'},
+    {title:'古びた図書館',field:'library',fieldName:'古代魔法図書館'},
+    {title:'時の山',field:'mountain',fieldName:'白銀の山脈'},
+    {title:'静かな森',field:'forest',fieldName:'幻想の森'},
+    {title:'星眠る墓地',field:'graves',fieldName:'星の墓標'},
+    {title:'忘却の遺跡',field:'ruins',fieldName:'天空の遺跡'}
+  ].map((chapter,i)=>({...CHAPTER1,no:i+2,title:chapter.title,quests:CHAPTER1.quests.map((q,qi)=>qi===0?{...q,name:chapter.fieldName}:q)}))
 ];
 const PROLOGUE_CHAPTER={
   no:0,title:'序章',
@@ -1963,8 +1973,19 @@ async function startQuest(){
   }else{
     delete S.gone.meadow_phantom;
   }
-  // 1-1へ入るたび、開始位置とエリアだけを戻す。取得・攻略フラグは保持。
-  Object.assign(S,{area:'meadow',x:3,y:7,dir:1,hp:S.mhp||70,mp:S.mmp||35});
+  // 各章の1-1は、その章の舞台となる既存フィールドから開始する。
+  // フィールド内の出口座標に合わせて入口側へ配置し、章ごとの探索を開始できるようにする。
+  const chapterFieldStarts={
+    1:{area:'meadow',x:3,y:7,dir:1},       // 星降りの草原
+    2:{area:'village',x:2,y:7,dir:1},      // 忘れられた村（西口）
+    3:{area:'library',x:2,y:7,dir:1},      // 古代魔法図書館（西口）
+    4:{area:'mountain',x:2,y:7,dir:1},     // 白銀の山脈（西口）
+    5:{area:'forest',x:11,y:2,dir:2},      // 幻想の森（山道側の入口）
+    6:{area:'graves',x:2,y:7,dir:1},       // 星の墓標（西口）
+    7:{area:'ruins',x:2,y:7,dir:1}         // 天空の遺跡（西口）
+  };
+  const fieldStart=chapterFieldStarts[QUEST_CHAPTER.no]||chapterFieldStarts[1];
+  Object.assign(S,fieldStart,{hp:S.mhp||70,mp:S.mmp||35});
   save();fadeA=0;
   if(QUEST_CHAPTER===PROLOGUE_CHAPTER){
     // 紙芝居の最後まで流れたら序章クリアを記録し、第1章のクエスト選択へ進む。
@@ -1986,7 +2007,7 @@ async function startQuest(){
 function showClear(){
   mode='clear';held=[];tapT=null;player.mv=null;
   const clearLabel=$('#qclear small');
-  if(clearLabel)clearLabel.textContent=QUEST_CHAPTER===PROLOGUE_CHAPTER?'PROLOGUE CLEAR':'Quest 1-1　星降りの草原';
+  if(clearLabel)clearLabel.textContent=QUEST_CHAPTER===PROLOGUE_CHAPTER?'PROLOGUE CLEAR':`Quest 1-1　${QUEST_CHAPTER.quests[0]?.name||QUEST_CHAPTER.title}`;
   if(QUEST_CHAPTER===PROLOGUE_CHAPTER){
     S.flags=S.flags||{};
     S.flags.prologueCleared=true;

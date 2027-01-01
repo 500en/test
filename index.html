@@ -553,6 +553,12 @@ body{
 .qmission{background:rgba(8,8,28,.6);border-radius:.5em;padding:.35em .6em}
 .qmission div{font-size:.76em}
 .qmission div::before{content:'★ ';color:#ffd36e}
+/* 序章クエストだけ、敵・報酬・編成不可をテキスト表示 */
+#quest .prologue-panel .qempty{font-size:.9em;color:#f4e5b8;padding:.45em 0}
+#quest .prologue-panel .qlow{grid-template-columns:1fr 1.5fr 6.6em}
+#quest .prologue-panel .qparty-disabled{font-size:.78em;font-weight:700;color:#f3dca0;text-align:center;line-height:1.5;padding:.35em .15em}
+#quest .prologue-panel .qmission div{font-size:.82em;font-weight:700;color:#fff0b9;padding:.2em 0}
+
 #quest .qstart{width:6.6em;height:6.6em;border-radius:50%;border:3px double #ffe9b0;background:radial-gradient(circle at 50% 40%,#9ae0f0,#2f6fa8 55%,#1b2a66);box-shadow:0 0 1em #6fc8ffaa;color:#fff;text-shadow:0 0 .3em #002;padding:0}
 #quest .qstart.img{border:0;box-shadow:none;border-radius:0}
 .qstart span{display:block;font-size:.95em;white-space:nowrap}.qstart small{display:block;font-size:.6em;letter-spacing:.08em}
@@ -1765,11 +1771,11 @@ async function renderQuest(){
     <span class="qicon"><span class="icoimg" data-img="${n.icon}" style="position:absolute;inset:0"><span class="ring"></span><span class="gem"></span></span>${done[n.id]||(C===PROLOGUE_CHAPTER&&!!(load()||{}).flags?.prologueCleared)||n.tag==='clear'?'<span class="qtag clear">CLEAR!<br>★★★</span>':isUnlocked(i,done)?'<span class="qtag">NEW!</span>':'<span class="qlock" aria-label="未解放">🔒</span>'}</span>
     <b>Quest ${n.id}${n.boss?' <em>BOSS</em>':''}</b></button>`).join('')}
   </div>
-  <div class="qpanel">
+  <div class="qpanel${C===PROLOGUE_CHAPTER?' prologue-panel':''}">
     <h3>Quest ${q.id}${q.boss?' BOSS':''}：${q.name}</h3>
-    <div class="qinfo"><div><h4>出現エネミー</h4><div class="qslots enemy">${slots(q.enemies,2,'？')}</div></div><div><h4>主な報酬</h4><div class="qslots">${slots(q.rewards,5,'？')}</div></div></div>
-    <div class="qlow"><button type="button" class="qparty" data-act="party"><span data-img="${C.partyIcon}"><b></b></span>パーティ編成</button>
-    <div class="qmission"><h4>クエストミッション</h4><div>？？？</div><div>？？？</div><div>？？？</div></div>
+    <div class="qinfo"><div><h4>出現エネミー</h4>${C===PROLOGUE_CHAPTER?'<div class="qempty">なし</div>':`<div class="qslots enemy">${slots(q.enemies,2,'？')}</div>`}</div><div><h4>主な報酬</h4>${C===PROLOGUE_CHAPTER?'<div class="qempty">なし</div>':`<div class="qslots">${slots(q.rewards,5,'？')}</div>`}</div></div>
+    <div class="qlow">${C===PROLOGUE_CHAPTER?'<div class="qparty-disabled">パーティ編成不可</div>':`<button type="button" class="qparty" data-act="party"><span data-img="${C.partyIcon}"><b></b></span>パーティ編成</button>`}
+    <div class="qmission"><h4>クエストミッション</h4>${C===PROLOGUE_CHAPTER?'<div>プロローグを見る</div>':'<div>？？？</div><div>？？？</div><div>？？？</div>'}</div>
     <button type="button" class="qstart" data-act="start" data-img="${C.startButton}" aria-label="クエスト挑戦"><span>クエスト挑戦</span><small>BATTLE START</small></button></div>
   </div>
   <nav class="qnav">${C.nav.map(n=>`<button type="button" data-nav="${n.key}" class="${n.key==='quest'?'on':''}"><span data-img="${n.icon}"><b>${n.mark}</b></span>${n.label}</button>`).join('')}</nav></div>`;

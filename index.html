@@ -1691,7 +1691,7 @@ const STORY_CHAPTERS=[
 ];
 const PROLOGUE_CHAPTER={
   no:0,title:'序章',
-  background:'quest/ch1_bg.webp',hero:'quest/ch1_hero.webp',
+  background:'quest/ch1_bg.webp',hero:'quest/ch0_hero.webp',
   startButton:'quest/btn_start.webp',partyIcon:'quest/btn_party.webp',
   quests:[
     {id:'1-1',name:'序章',icon:'quest/node_1-1.webp',x:50,y:29,tag:'new',enemies:[],rewards:[]}
@@ -1756,7 +1756,7 @@ async function renderQuest(){
   staging.innerHTML=`<div class="qbg" data-img="${C.background}"></div><div class="qcol">
   <header class="qhead"><small>${C===PROLOGUE_CHAPTER?'PROLOGUE':'CHAPTER '+String(C.no).padStart(2,'0')}</small><h2>${C.title}</h2></header>
   <div class="qchapterbar"><button type="button" data-act="chapters">☷ チャプターリスト</button></div><div class="qchapterlist" id="qchapterlist" hidden><button type="button" data-chapter="prologue" class="${(load()||{}).flags?.prologueCleared?'':'locked'}${C===PROLOGUE_CHAPTER?' current':''}">序章 <small>はじまりの旅 ${(load()||{}).flags?.prologueCleared?'・CLEAR':'・未クリア'}${C===PROLOGUE_CHAPTER?'・現在のチャプター':''}</small></button>${STORY_CHAPTERS.map(ch=>{const unlocked=isChapterUnlocked(ch.no,(load()||{}));return `<button type="button" data-chapter="${ch.no}" class="${C===ch?'current':''}${unlocked?'':' locked'}" aria-disabled="${!unlocked}">第${ch.no}章 ${ch.title} <small>${C===ch?'現在のチャプター':unlocked?'解放済み':'前の章の最後のクエストをクリアすると解放'}</small></button>`}).join('')}</div>
-  <div class="qhero" data-img="${C.hero}">${HERO_SVG}<div class="qstory-text">失われた魔法を探して星降りの草原にやってきたさーさ。<br>今はまだ何もわからない、何故かこの場所だけがぼんやりと頭の中に残っていた。</div></div>
+  <div class="qhero" data-img="${C.hero}">${HERO_SVG}<div class="qstory-text"${C===PROLOGUE_CHAPTER?' hidden':''}>失われた魔法を探して星降りの草原にやってきたさーさ。<br>今はまだ何もわからない、何故かこの場所だけがぼんやりと頭の中に残っていた。</div></div>
   <div class="qmap"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" fill="none" stroke="#9fd8ff" stroke-width="3" stroke-dasharray="5 4" opacity=".55" vector-effect="non-scaling-stroke"/></svg>
   ${C.quests.map((n,i)=>`<button type="button" class="qnode${i===questSel?' sel':''}${n.boss?' boss':''}${isUnlocked(i,done)?'':' locked'}" data-i="${i}" aria-disabled="${!isUnlocked(i,done)}" aria-pressed="${i===questSel}" style="left:${n.x}%;top:${n.y}%">
     <span class="qicon"><span class="icoimg" data-img="${n.icon}" style="position:absolute;inset:0"><span class="ring"></span><span class="gem"></span></span>${done[n.id]||(C===PROLOGUE_CHAPTER&&!!(load()||{}).flags?.prologueCleared)||n.tag==='clear'?'<span class="qtag clear">CLEAR!<br>★★★</span>':isUnlocked(i,done)?'<span class="qtag">NEW!</span>':'<span class="qlock" aria-label="未解放">🔒</span>'}</span>

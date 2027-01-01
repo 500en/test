@@ -1567,8 +1567,11 @@ function refreshStory(){
   const st=STORY.meadow;
   // カードには、現在のセーブデータで解放されている最新の章を表示する。
   $('#sbg').style.backgroundImage=isPrologue
-    ? `url("${STORY_DEFAULT_IMG}"),linear-gradient(#6f97b8,#a9c3c9 45%,#f4efe2 75%)`
+    ? `url("story_prologue.webp"),linear-gradient(#000,#000)`
     : `url("${st.img}"),url("${STORY_DEFAULT_IMG}"),linear-gradient(#6f97b8,#a9c3c9 45%,#f4efe2 75%)`;
+  $('#sbg').style.backgroundSize=isPrologue?'contain':'cover';
+  $('#sbg').style.backgroundRepeat='no-repeat';
+  $('#sbg').style.backgroundPosition='center';
   $('#sch').textContent=isPrologue?'PROLOGUE':`CHAPTER ${String(chapter.no).padStart(2,'0')}`;
   $('#sname').textContent=chapter.title;
   $('#sgo').textContent=isPrologue?'物語をはじめる':'物語の続きを見る';
